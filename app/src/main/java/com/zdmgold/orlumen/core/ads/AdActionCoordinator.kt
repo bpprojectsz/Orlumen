@@ -94,7 +94,7 @@ class AdActionCoordinator(
 
     private suspend fun attempt() {
         val now = clock()
-        if (showing || !adsAllowed() || !state.isDue(now) || !shower.isForeground()) return
+        if (!canAttempt(now)) return
         showing = true
         val started = shower.show { shown -> scope.launch { mutex.withLock { finish(shown) } } }
         if (!started) {
@@ -104,6 +104,9 @@ class AdActionCoordinator(
             shower.requestLoad()
         }
     }
+
+    private fun canAttempt(now: Long): Boolean =
+        !showing && adsAllowed() && state.isDue(now) && shower.isForeground()
 
     private suspend fun finish(shown: Boolean) {
         showing = false
