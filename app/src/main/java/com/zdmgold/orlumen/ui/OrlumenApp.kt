@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -22,9 +23,18 @@ import com.zdmgold.orlumen.core.viewmodel.MainViewModel
 import com.zdmgold.orlumen.core.viewmodel.SettingsViewModel
 import com.zdmgold.orlumen.navigation.AppNavHost
 import com.zdmgold.orlumen.navigation.NavRoutes
+import com.zdmgold.orlumen.platform.monetization.AdActionTracker
+import com.zdmgold.orlumen.ui.ads.AdReporter
+import com.zdmgold.orlumen.ui.ads.LocalAdReporter
 
 @Composable
-fun OrlumenApp() {
+fun OrlumenApp(adTracker: AdActionTracker) {
+    val reporter = remember(adTracker) { AdReporter(adTracker) }
+    CompositionLocalProvider(LocalAdReporter provides reporter) { OrlumenAppContent() }
+}
+
+@Composable
+private fun OrlumenAppContent() {
     val settings: SettingsViewModel = hiltViewModel()
     val main: MainViewModel = hiltViewModel()
     val preferences by settings.preferences.collectAsStateWithLifecycle()

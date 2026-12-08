@@ -14,6 +14,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.zdmgold.orlumen.core.viewmodel.AppPickerTarget
+import com.zdmgold.orlumen.ui.ads.NavigationAdReporter
 import com.zdmgold.orlumen.ui.components.MainAdBanner
 import com.zdmgold.orlumen.ui.screens.about.AboutActions
 import com.zdmgold.orlumen.ui.screens.about.AboutAndLegalScreen
@@ -40,6 +41,7 @@ private const val AUTO_START_KEY = "autoStart"
 @Composable
 fun AppNavHost(startDestination: String, onOnboardingFinished: () -> Unit, modifier: Modifier = Modifier) {
     val navController = rememberNavController()
+    NavigationAdReporter(navController)
     val backStackEntry by navController.currentBackStackEntryAsState()
     Column(modifier = modifier) {
         AppNavGraph(

@@ -1,6 +1,7 @@
 package com.zdmgold.orlumen.core.datastore
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import com.zdmgold.orlumen.core.model.AdPacingState
 import com.zdmgold.orlumen.core.model.AodHostMode
 import com.zdmgold.orlumen.core.model.AudioSourceMode
 import com.zdmgold.orlumen.core.model.ThemeMode
@@ -62,20 +63,24 @@ class PreferencesRepositoryTest {
     }
 
     @Test
-    fun adHistorySurvivesAndKeepsOtherSettings() = runTest(UnconfinedTestDispatcher()) {
+    fun adPacingIsStoredAndKeepsOtherSettings() = runTest(UnconfinedTestDispatcher()) {
         val repo = repository(this)
-        val now = 5_000_000_000L
-        repo.setThemeMode(ThemeMode.LIGHT)
-        repo.recordInterstitialShown(now - 120_000L)
-        repo.recordInterstitialShown(now)
-        repo.setAodEnabled(true)
-        assertEquals(listOf(now - 120_000L, now), repo.interstitialHistory.first())
-        assertEquals(ThemeMode.LIGHT, repo.preferences.first().themeMode)
+        repo.setThemeMode(ThemeMode.DARK)
+        val state = AdPacingState(
+            tally = 4,
+            pending = true,
+            lastShownMillis = 11L,
+            firstLaunchMillis = 22L,
+            lastFailedMillis = 33L
+        )
+        repo.setAdPacing(state)
+        assertEquals(state, repo.adPacing.first())
+        assertEquals(ThemeMode.DARK, repo.preferences.first().themeMode)
     }
 
     @Test
-    fun emptyAdHistoryIsEmpty() = runTest(UnconfinedTestDispatcher()) {
-        assertEquals(emptyList<Long>(), repository(this).interstitialHistory.first())
+    fun noAdPacingToStartWith() = runTest(UnconfinedTestDispatcher()) {
+        assertEquals(AdPacingState(), repository(this).adPacing.first())
     }
 
     @Test

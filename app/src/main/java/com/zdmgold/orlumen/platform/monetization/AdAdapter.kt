@@ -39,6 +39,7 @@ data class AdStatus(
 @Singleton
 class AdAdapter @Inject constructor(@ApplicationContext private val context: Context) {
     private val initialized = AtomicBoolean(false)
+    private val loading = AtomicBoolean(false)
     private var interstitial: InterstitialAd? = null
     private val statusFlow = MutableStateFlow(AdStatus())
     val status: StateFlow<AdStatus> = statusFlow.asStateFlow()
@@ -72,18 +73,23 @@ class AdAdapter @Inject constructor(@ApplicationContext private val context: Con
         }
 
     /**
-     * Shows the preloaded interstitial if one is ready and returns whether it was shown. The frequency rules live in
-     * [com.zdmgold.orlumen.core.model.canShowInterstitial], and the caller records every ad that was shown.
+     * Starts showing the preloaded interstitial and returns whether there was one to show. [onResult] says whether it
+     * really appeared. The frequency rules live in [com.zdmgold.orlumen.core.ads.AdActionCoordinator].
      */
-    fun showInterstitial(activity: Activity): Boolean {
+    fun showInterstitial(activity: Activity, onResult: (Boolean) -> Unit): Boolean {
         val ad = interstitial ?: return false
         ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+            override fun onAdShowedFullScreenContent() {
+                onResult(true)
+            }
+
             override fun onAdDismissedFullScreenContent() {
-                loadInterstitial()
+                requestInterstitialLoad()
             }
 
             override fun onAdFailedToShowFullScreenContent(error: AdError) {
-                loadInterstitial()
+                onResult(false)
+                requestInterstitialLoad()
             }
         }
         interstitial = null
@@ -91,18 +97,26 @@ class AdAdapter @Inject constructor(@ApplicationContext private val context: Con
         return true
     }
 
+    /** Loads the next interstitial unless one is ready or already loading. */
+    fun requestInterstitialLoad() {
+        if (initialized.get() && interstitial == null) loadInterstitial()
+    }
+
     private fun loadInterstitial() {
+        if (!loading.compareAndSet(false, true)) return
         InterstitialAd.load(
             context,
             BuildConfig.ADMOB_INTERSTITIAL_ID,
             AdRequest.Builder().build(),
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(ad: InterstitialAd) {
+                    loading.set(false)
                     interstitial = ad
                     statusFlow.update { it.copy(interstitial = "Ready") }
                 }
 
                 override fun onAdFailedToLoad(error: LoadAdError) {
+                    loading.set(false)
                     interstitial = null
                     Log.w(TAG, "Interstitial failed to load: ${error.code} ${error.message}")
                     statusFlow.update { it.copy(interstitial = "Failed (code ${error.code}): ${error.message}") }

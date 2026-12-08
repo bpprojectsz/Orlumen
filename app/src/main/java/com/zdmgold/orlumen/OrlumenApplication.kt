@@ -4,6 +4,7 @@ import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import com.zdmgold.orlumen.core.error.GlobalExceptionHandler
+import com.zdmgold.orlumen.platform.monetization.AdActionTracker
 import com.zdmgold.orlumen.platform.overlay.SessionTracker
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
@@ -12,9 +13,12 @@ import javax.inject.Inject
 class OrlumenApplication : Application() {
     @Inject lateinit var sessionTracker: SessionTracker
 
+    @Inject lateinit var adActionTracker: AdActionTracker
+
     override fun onCreate() {
         super.onCreate()
         sessionTracker.start()
+        adActionTracker.start()
         GlobalExceptionHandler.install(this)
         createNotificationChannels()
     }

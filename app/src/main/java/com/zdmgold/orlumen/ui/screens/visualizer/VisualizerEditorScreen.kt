@@ -1,6 +1,5 @@
 package com.zdmgold.orlumen.ui.screens.visualizer
 
-import androidx.activity.ComponentActivity
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,21 +15,22 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zdmgold.orlumen.R
+import com.zdmgold.orlumen.core.model.AdMoment
 import com.zdmgold.orlumen.core.model.VisualizerConfig
 import com.zdmgold.orlumen.core.model.VisualizerDirection
 import com.zdmgold.orlumen.core.theme.Spacing
-import com.zdmgold.orlumen.core.viewmodel.MainViewModel
 import com.zdmgold.orlumen.core.viewmodel.VisualizerViewModel
 import com.zdmgold.orlumen.designs.visualizer.VisualizerRegistry
+import com.zdmgold.orlumen.ui.ads.LocalAdReporter
 import com.zdmgold.orlumen.ui.components.AppChip
 import com.zdmgold.orlumen.ui.components.AppPrimaryButton
 import com.zdmgold.orlumen.ui.components.AppSlider
@@ -40,7 +40,6 @@ import com.zdmgold.orlumen.ui.components.PresetsSection
 import com.zdmgold.orlumen.ui.components.ScreenHeader
 import com.zdmgold.orlumen.ui.components.SectionHeader
 import com.zdmgold.orlumen.ui.components.VisualizerPreviewCanvas
-import com.zdmgold.orlumen.ui.components.findActivity
 import com.zdmgold.orlumen.ui.components.formatSliderValue
 import com.zdmgold.orlumen.ui.components.paletteColors
 
@@ -55,9 +54,13 @@ fun VisualizerEditorScreen(
     viewModel: VisualizerViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val activity = LocalContext.current.findActivity()
-    val main: MainViewModel = hiltViewModel(viewModelStoreOwner = activity as ComponentActivity)
+    val ads = LocalAdReporter.current
     val current = state
+    val unsaved = current?.isDirty == true
+    DisposableEffect(unsaved) {
+        ads.setEditorUnsaved(unsaved)
+        onDispose { ads.setEditorUnsaved(false) }
+    }
     LaunchedEffect(designId, current != null) {
         if (current != null && current.draft.designId != designId) viewModel.selectDesign(designId)
     }
@@ -150,14 +153,14 @@ fun VisualizerEditorScreen(
                 presets = current.presets.map { it.id to it.name },
                 onLoad = { id -> current.presets.firstOrNull { it.id == id }?.let(viewModel::loadPreset) },
                 onDelete = viewModel::deletePreset,
-                onSave = { name -> if (viewModel.savePreset(name)) activity?.let(main::showInterstitial) }
+                onSave = { name -> if (viewModel.savePreset(name)) ads.report(AdMoment.TASK_DONE) }
             )
             Spacer(modifier = Modifier.height(Spacing.lg))
             AppPrimaryButton(
                 text = stringResource(R.string.action_apply),
                 onClick = {
                     viewModel.apply()
-                    activity?.let(main::showInterstitial)
+                    ads.report(AdMoment.TASK_DONE)
                 },
                 enabled = current.isDirty
             )

@@ -10,12 +10,12 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import com.zdmgold.orlumen.core.model.AdPacingState
 import com.zdmgold.orlumen.core.model.AodHostMode
 import com.zdmgold.orlumen.core.model.AudioSourceMode
 import com.zdmgold.orlumen.core.model.ReviewProgress
 import com.zdmgold.orlumen.core.model.ThemeMode
 import com.zdmgold.orlumen.core.model.UserPreferences
-import com.zdmgold.orlumen.core.model.withInterstitialShown
 import com.zdmgold.orlumen.core.model.withQualifyingSession
 import com.zdmgold.orlumen.core.model.withReviewAttempt
 import java.io.IOException
@@ -43,7 +43,11 @@ private object Keys {
     val onboardingCompleted = booleanPreferencesKey("onboarding_completed")
     val visualizerAppPackages = stringSetPreferencesKey("visualizer_app_packages")
     val musicSourcePackages = stringSetPreferencesKey("music_source_packages")
-    val interstitialHistory = stringPreferencesKey("interstitial_history")
+    val adTally = intPreferencesKey("ad_tally")
+    val adPending = booleanPreferencesKey("ad_pending")
+    val adLastShown = longPreferencesKey("ad_last_shown")
+    val adFirstLaunch = longPreferencesKey("ad_first_launch")
+    val adLastFailed = longPreferencesKey("ad_last_failed")
     val reviewSessions = intPreferencesKey("review_sessions")
     val reviewDays = stringPreferencesKey("review_days")
     val reviewAttempts = intPreferencesKey("review_attempts")
@@ -58,17 +62,20 @@ class PreferencesRepository @Inject constructor(private val dataStore: DataStore
         }
         .map { it.toUserPreferences() }
 
-    /** When full-screen ads were recently shown, newest last. Unreadable stored values count as no history. */
-    val interstitialHistory: Flow<List<Long>> = dataStore.data
+    /** The ad rule's saved state. Unreadable stored values count as a fresh start. */
+    val adPacing: Flow<AdPacingState> = dataStore.data
         .catch { failure ->
             if (failure is IOException) emit(emptyPreferences()) else throw failure
         }
-        .map { parseTimes(it[Keys.interstitialHistory]) }
+        .map { it.toAdPacingState() }
 
-    suspend fun recordInterstitialShown(nowMillis: Long) {
+    suspend fun setAdPacing(state: AdPacingState) {
         dataStore.edit { stored ->
-            val updated = withInterstitialShown(nowMillis, parseTimes(stored[Keys.interstitialHistory]))
-            stored[Keys.interstitialHistory] = updated.joinToString(",")
+            stored[Keys.adTally] = state.tally
+            stored[Keys.adPending] = state.pending
+            stored[Keys.adLastShown] = state.lastShownMillis
+            stored[Keys.adFirstLaunch] = state.firstLaunchMillis
+            stored[Keys.adLastFailed] = state.lastFailedMillis
         }
     }
 
@@ -110,6 +117,14 @@ class PreferencesRepository @Inject constructor(private val dataStore: DataStore
 
 private fun parseTimes(stored: String?): List<Long> =
     stored?.split(",")?.mapNotNull { it.trim().toLongOrNull() }.orEmpty()
+
+private fun Preferences.toAdPacingState() = AdPacingState(
+    tally = this[Keys.adTally] ?: 0,
+    pending = this[Keys.adPending] ?: false,
+    lastShownMillis = this[Keys.adLastShown] ?: 0L,
+    firstLaunchMillis = this[Keys.adFirstLaunch] ?: 0L,
+    lastFailedMillis = this[Keys.adLastFailed] ?: 0L
+)
 
 private fun Preferences.toReviewProgress() = ReviewProgress(
     sessions = this[Keys.reviewSessions] ?: 0,

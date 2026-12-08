@@ -7,8 +7,7 @@ import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zdmgold.orlumen.core.datastore.PreferencesRepository
-import com.zdmgold.orlumen.core.model.INTERSTITIAL_MIN_GAP_MS
-import com.zdmgold.orlumen.core.model.recentInterstitialTimes
+import com.zdmgold.orlumen.core.model.AD_MIN_GAP_MS
 import com.zdmgold.orlumen.core.model.shouldRequestReview
 import com.zdmgold.orlumen.platform.review.ReviewRequester
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -35,8 +34,8 @@ class ReviewViewModel @Inject constructor(
         checked = true
         viewModelScope.launch {
             val now = System.currentTimeMillis()
-            val adShownRecently = recentInterstitialTimes(now, preferencesRepository.interstitialHistory.first())
-                .any { now - it < INTERSTITIAL_MIN_GAP_MS }
+            val lastAdShown = preferencesRepository.adPacing.first().lastShownMillis
+            val adShownRecently = lastAdShown in 1..now && now - lastAdShown < AD_MIN_GAP_MS
             val progress = preferencesRepository.reviewProgress.first()
             if (adShownRecently || !shouldRequestReview(progress, installTimeMillis(), now)) return@launch
             // Google reports nothing back, so the attempt is counted when it is made.
