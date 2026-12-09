@@ -105,8 +105,7 @@ class AdActionCoordinator(
         }
     }
 
-    private fun canAttempt(now: Long): Boolean =
-        !showing && adsAllowed() && state.isDue(now) && shower.isForeground()
+    private fun canAttempt(now: Long): Boolean = !showing && adsAllowed() && state.isDue(now) && shower.isForeground()
 
     private suspend fun finish(shown: Boolean) {
         showing = false
