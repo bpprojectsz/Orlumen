@@ -38,7 +38,7 @@ class AdActionTracker @Inject constructor(
     private var editorUnsaved = false
 
     private val allowed = combine(entitlementRepository.isPro, consentRepository.consent) { isPro, consent ->
-        adsAllowed(consent, isPro)
+        adsAllowed(isPro, consent)
     }.stateIn(scope, SharingStarted.Eagerly, false)
 
     private val coordinator = AdActionCoordinator(
