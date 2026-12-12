@@ -217,7 +217,10 @@ class AdActionCoordinatorTest {
         second.report(AdMoment.TASK_DONE)
         testScheduler.runCurrent()
         assertEquals(4, r.store.state.tally)
-        repeat(3) { act(r, AdMoment.TASK_DONE) }
+        repeat(3) {
+            second.report(AdMoment.TASK_DONE)
+            testScheduler.runCurrent()
+        }
         assertTrue(r.store.state.pending)
         pass(AD_MIN_GAP_MS)
         val third = newCoordinator(r.store, r.shower)
