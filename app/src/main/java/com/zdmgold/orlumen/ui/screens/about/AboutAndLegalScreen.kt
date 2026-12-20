@@ -18,7 +18,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.zdmgold.orlumen.BuildConfig
 import com.zdmgold.orlumen.R
+import com.zdmgold.orlumen.core.model.AdMoment
 import com.zdmgold.orlumen.core.theme.Spacing
+import com.zdmgold.orlumen.ui.ads.LocalAdReporter
 import com.zdmgold.orlumen.ui.components.AppCard
 import com.zdmgold.orlumen.ui.components.AppRow
 import com.zdmgold.orlumen.ui.components.ScreenHeader
@@ -39,6 +41,7 @@ class AboutActions(val onOpenLegal: (String) -> Unit, val onOpenLicenses: () -> 
 @Composable
 fun AboutAndLegalScreen(actions: AboutActions, modifier: Modifier = Modifier, onBack: (() -> Unit)? = null) {
     val context = LocalContext.current
+    val ads = LocalAdReporter.current
     val website = BuildConfig.WEBSITE_BASE_URL
     Column(
         modifier = modifier
@@ -58,13 +61,19 @@ fun AboutAndLegalScreen(actions: AboutActions, modifier: Modifier = Modifier, on
                 title = stringResource(R.string.about_rate),
                 subtitle = stringResource(R.string.about_rate_sub),
                 leadingIcon = iconStar,
-                onClick = { openStoreListing(context) }
+                onClick = {
+                    ads.report(AdMoment.COUNT_ONLY)
+                    openStoreListing(context)
+                }
             )
             AppRow(
                 title = stringResource(R.string.about_share),
                 subtitle = stringResource(R.string.about_share_sub),
                 leadingIcon = iconInfo,
-                onClick = { shareApp(context) }
+                onClick = {
+                    ads.report(AdMoment.COUNT_ONLY)
+                    shareApp(context)
+                }
             )
         }
         SectionHeader(text = stringResource(R.string.about_section_support))
@@ -73,7 +82,10 @@ fun AboutAndLegalScreen(actions: AboutActions, modifier: Modifier = Modifier, on
                 title = stringResource(R.string.about_contact_support),
                 subtitle = SUPPORT_EMAIL,
                 leadingIcon = iconInfo,
-                onClick = { openUri(context, "mailto:$SUPPORT_EMAIL", Intent.ACTION_SENDTO) }
+                onClick = {
+                    ads.report(AdMoment.COUNT_ONLY)
+                    openUri(context, "mailto:$SUPPORT_EMAIL", Intent.ACTION_SENDTO)
+                }
             )
         }
         SectionHeader(text = stringResource(R.string.about_section_legal))
@@ -82,6 +94,7 @@ fun AboutAndLegalScreen(actions: AboutActions, modifier: Modifier = Modifier, on
                 title = stringResource(R.string.about_privacy_policy),
                 leadingIcon = iconLock,
                 onClick = {
+                    ads.report(AdMoment.COUNT_ONLY)
                     if (website.isNotBlank()) {
                         openUri(context, "$website/privacy", Intent.ACTION_VIEW)
                     } else {
@@ -93,6 +106,7 @@ fun AboutAndLegalScreen(actions: AboutActions, modifier: Modifier = Modifier, on
                 title = stringResource(R.string.about_terms_of_service),
                 leadingIcon = iconInfo,
                 onClick = {
+                    ads.report(AdMoment.COUNT_ONLY)
                     if (website.isNotBlank()) {
                         openUri(context, "$website/terms", Intent.ACTION_VIEW)
                     } else {

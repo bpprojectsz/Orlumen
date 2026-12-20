@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zdmgold.orlumen.R
+import com.zdmgold.orlumen.core.model.AdMoment
 import com.zdmgold.orlumen.core.model.AodHostMode
 import com.zdmgold.orlumen.core.model.AudioSourceMode
 import com.zdmgold.orlumen.core.model.ThemeMode
@@ -28,6 +29,7 @@ import com.zdmgold.orlumen.core.theme.OrlumenTheme
 import com.zdmgold.orlumen.core.theme.Spacing
 import com.zdmgold.orlumen.core.viewmodel.MainViewModel
 import com.zdmgold.orlumen.core.viewmodel.SettingsViewModel
+import com.zdmgold.orlumen.ui.ads.LocalAdReporter
 import com.zdmgold.orlumen.ui.components.AppCard
 import com.zdmgold.orlumen.ui.components.AppChip
 import com.zdmgold.orlumen.ui.components.AppRow
@@ -52,6 +54,7 @@ fun SettingsScreen(
 ) {
     val prefs by viewModel.preferences.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val ads = LocalAdReporter.current
     val main: MainViewModel = hiltViewModel(viewModelStoreOwner = context.findActivity() as ComponentActivity)
     val mainState by main.uiState.collectAsStateWithLifecycle()
     val premiumOwned = mainState?.isPro == true
@@ -94,7 +97,10 @@ fun SettingsScreen(
                     }
                 ),
                 leadingIcon = iconInfo,
-                onClick = { openLanguageSettings(context) }
+                onClick = {
+                    ads.report(AdMoment.COUNT_ONLY)
+                    openLanguageSettings(context)
+                }
             )
         }
 
@@ -196,7 +202,10 @@ fun SettingsScreen(
                 title = stringResource(R.string.about_rate),
                 subtitle = stringResource(R.string.about_rate_sub),
                 leadingIcon = iconStar,
-                onClick = { openStoreListing(context) }
+                onClick = {
+                    ads.report(AdMoment.COUNT_ONLY)
+                    openStoreListing(context)
+                }
             )
         }
         Spacer(modifier = Modifier.height(Spacing.xl))

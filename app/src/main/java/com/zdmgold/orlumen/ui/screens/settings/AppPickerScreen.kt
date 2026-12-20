@@ -22,10 +22,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zdmgold.orlumen.R
+import com.zdmgold.orlumen.core.model.AdMoment
 import com.zdmgold.orlumen.core.theme.OrlumenTheme
 import com.zdmgold.orlumen.core.theme.Spacing
 import com.zdmgold.orlumen.core.viewmodel.AppPickerTarget
 import com.zdmgold.orlumen.core.viewmodel.AppPickerViewModel
+import com.zdmgold.orlumen.ui.ads.LocalAdReporter
 import com.zdmgold.orlumen.ui.components.ScreenHeader
 
 @Composable
@@ -36,6 +38,7 @@ fun AppPickerScreen(
     viewModel: AppPickerViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val ads = LocalAdReporter.current
     val selected = if (target == AppPickerTarget.VISUALIZER_APPS) state.visualizerApps else state.musicSources
     val titleRes = if (target == AppPickerTarget.VISUALIZER_APPS) {
         R.string.settings_visualizer_apps
@@ -55,7 +58,13 @@ fun AppPickerScreen(
                 color = OrlumenTheme.colors.textSecondary,
                 modifier = Modifier.weight(1f)
             )
-            TextButton(onClick = { viewModel.clear(target) }, enabled = selected.isNotEmpty()) {
+            TextButton(
+                onClick = {
+                    viewModel.clear(target)
+                    ads.report(AdMoment.MID_EDIT)
+                },
+                enabled = selected.isNotEmpty()
+            ) {
                 Text(text = stringResource(R.string.picker_clear))
             }
         }
@@ -77,7 +86,10 @@ fun AppPickerScreen(
                             .toggleable(
                                 value = isSelected,
                                 role = Role.Checkbox,
-                                onValueChange = { viewModel.toggle(target, app.packageName) }
+                                onValueChange = {
+                                    viewModel.toggle(target, app.packageName)
+                                    ads.report(AdMoment.MID_EDIT)
+                                }
                             )
                             .padding(vertical = Spacing.md)
                     ) {

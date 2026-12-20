@@ -138,6 +138,7 @@ private fun PaletteCard(
     onAod: () -> Unit,
     onDelete: (() -> Unit)?
 ) {
+    val ads = LocalAdReporter.current
     AppCard {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             Row(
@@ -152,7 +153,12 @@ private fun PaletteCard(
                     modifier = Modifier.weight(1f)
                 )
                 if (onDelete != null) {
-                    IconButton(onClick = onDelete) {
+                    IconButton(
+                        onClick = {
+                            onDelete()
+                            ads.report(AdMoment.TASK_DONE)
+                        }
+                    ) {
                         IconWrapper(
                             imageVector = iconDelete,
                             contentDescription = stringResource(R.string.palette_delete)
@@ -164,12 +170,14 @@ private fun PaletteCard(
                 AppChip(
                     label = stringResource(R.string.palette_use_lights),
                     selected = lightsSelected,
-                    onClick = onLights
+                    onClick = onLights,
+                    adMoment = AdMoment.TASK_DONE
                 )
                 AppChip(
                     label = stringResource(R.string.palette_use_aod),
                     selected = aodSelected,
-                    onClick = onAod
+                    onClick = onAod,
+                    adMoment = AdMoment.TASK_DONE
                 )
             }
         }
@@ -232,11 +240,15 @@ private fun NewPaletteEditor(onSave: (String, List<Int>) -> Unit) {
     var name by remember { mutableStateOf("") }
     var selected by remember { mutableIntStateOf(0) }
     val colors = remember { mutableStateListOf(NEW_COLOR_ARGB, NEW_COLOR_ARGB) }
+    val ads = LocalAdReporter.current
     AppCard {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
             OutlinedTextField(
                 value = name,
-                onValueChange = { name = it },
+                onValueChange = { value ->
+                    if (name.isEmpty() && value.isNotEmpty()) ads.report(AdMoment.COUNT_ONLY)
+                    name = value
+                },
                 label = { Text(text = stringResource(R.string.palette_name)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
@@ -246,7 +258,10 @@ private fun NewPaletteEditor(onSave: (String, List<Int>) -> Unit) {
                     Box(
                         modifier = Modifier
                             .size(DOT_SIZE_DP.dp)
-                            .swatchTap(argb, index == selected) { selected = index }
+                            .swatchTap(argb, index == selected) {
+                                selected = index
+                                ads.report(AdMoment.MID_EDIT)
+                            }
                     )
                 }
             }

@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zdmgold.orlumen.R
+import com.zdmgold.orlumen.core.model.AdMoment
 import com.zdmgold.orlumen.core.model.AodConfig
 import com.zdmgold.orlumen.core.model.ColorPalette
 import com.zdmgold.orlumen.core.model.StockPalettes
@@ -40,6 +41,7 @@ import com.zdmgold.orlumen.core.theme.OrlumenTheme
 import com.zdmgold.orlumen.core.theme.Spacing
 import com.zdmgold.orlumen.designs.aod.AodRegistry
 import com.zdmgold.orlumen.designs.visualizer.VisualizerRegistry
+import com.zdmgold.orlumen.ui.ads.LocalAdReporter
 import com.zdmgold.orlumen.ui.components.AodPreviewCanvas
 import com.zdmgold.orlumen.ui.components.AppPrimaryButton
 import com.zdmgold.orlumen.ui.components.IconWrapper
@@ -148,6 +150,7 @@ private fun PrivacyVisual() {
 
 @Composable
 fun OnboardingScreen(onFinished: () -> Unit, modifier: Modifier = Modifier, replay: Boolean = false) {
+    val ads = LocalAdReporter.current
     val colors = OrlumenTheme.colors
     var index by rememberSaveable { mutableStateOf(0) }
     val page = onboardingPages[index]
@@ -161,7 +164,12 @@ fun OnboardingScreen(onFinished: () -> Unit, modifier: Modifier = Modifier, repl
     ) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             if (!isLast) {
-                TextButton(onClick = onFinished) {
+                TextButton(
+                    onClick = {
+                        ads.report(AdMoment.TASK_DONE)
+                        onFinished()
+                    }
+                ) {
                     Text(text = stringResource(R.string.onboarding_skip), color = colors.textSecondary)
                 }
             }
@@ -199,7 +207,10 @@ fun OnboardingScreen(onFinished: () -> Unit, modifier: Modifier = Modifier, repl
         }
         AppPrimaryButton(
             text = stringResource(if (isLast) lastLabel else R.string.onboarding_next),
-            onClick = { if (isLast) onFinished() else index++ }
+            onClick = {
+                ads.report(AdMoment.TASK_DONE)
+                if (isLast) onFinished() else index++
+            }
         )
     }
 }

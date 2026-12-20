@@ -19,8 +19,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import com.zdmgold.orlumen.R
+import com.zdmgold.orlumen.core.model.AdMoment
 import com.zdmgold.orlumen.core.theme.OrlumenTheme
 import com.zdmgold.orlumen.core.theme.Spacing
+import com.zdmgold.orlumen.ui.ads.LocalAdReporter
 
 /** Saved presets for an editor: tap a name to load it, delete with the bin, save the current look below. */
 @Composable
@@ -32,6 +34,7 @@ fun PresetsSection(
     modifier: Modifier = Modifier
 ) {
     var name by remember { mutableStateOf("") }
+    val ads = LocalAdReporter.current
     AppCard(modifier = modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             if (presets.isEmpty()) {
@@ -49,10 +52,22 @@ fun PresetsSection(
                         color = OrlumenTheme.colors.textPrimary,
                         modifier = Modifier
                             .weight(1f)
-                            .selectable(selected = false, role = Role.Button, onClick = { onLoad(id) })
+                            .selectable(
+                                selected = false,
+                                role = Role.Button,
+                                onClick = {
+                                    onLoad(id)
+                                    ads.report(AdMoment.TASK_DONE)
+                                }
+                            )
                             .padding(vertical = Spacing.sm)
                     )
-                    IconButton(onClick = { onDelete(id) }) {
+                    IconButton(
+                        onClick = {
+                            onDelete(id)
+                            ads.report(AdMoment.TASK_DONE)
+                        }
+                    ) {
                         IconWrapper(
                             imageVector = iconDelete,
                             contentDescription = stringResource(R.string.preset_delete)
@@ -74,7 +89,8 @@ fun PresetsSection(
                         onSave(name.trim())
                         name = ""
                     }
-                }
+                },
+                adMoment = null
             )
         }
     }

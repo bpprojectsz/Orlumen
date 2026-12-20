@@ -48,6 +48,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zdmgold.orlumen.R
+import com.zdmgold.orlumen.core.model.AdMoment
 import com.zdmgold.orlumen.core.model.NowPlaying
 import com.zdmgold.orlumen.core.model.ThemeMode
 import com.zdmgold.orlumen.core.theme.OrlumenTheme
@@ -62,6 +63,7 @@ import com.zdmgold.orlumen.core.viewmodel.VisualizerViewModel
 import com.zdmgold.orlumen.core.viewmodel.requiredMissing
 import com.zdmgold.orlumen.designs.visualizer.VisualizerRegistry
 import com.zdmgold.orlumen.platform.overlay.RuntimeState
+import com.zdmgold.orlumen.ui.ads.LocalAdReporter
 import com.zdmgold.orlumen.ui.components.AodPreviewCanvas
 import com.zdmgold.orlumen.ui.components.BrandFontFamily
 import com.zdmgold.orlumen.ui.components.ChevronBadge
@@ -111,6 +113,7 @@ fun HomeScreen(
     val mainState by main.uiState.collectAsStateWithLifecycle()
     val settings: SettingsViewModel = hiltViewModel()
     val prefs by settings.preferences.collectAsStateWithLifecycle()
+    val ads = LocalAdReporter.current
     val requester = rememberPermissionRequester { viewModel.refreshPermissions() }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshPermissions() }
     val visualizer: VisualizerViewModel = hiltViewModel()
@@ -123,8 +126,10 @@ fun HomeScreen(
     fun startOrAskForSetup() {
         val granted = current?.permissions
         if (granted != null && requiredMissing(granted).isNotEmpty()) {
+            ads.report(AdMoment.START_LIGHTS, allowShow = false)
             actions.onNeedPermissions()
         } else {
+            ads.report(AdMoment.START_LIGHTS, allowShow = !requester.notificationPromptNeeded())
             requester.withNotifications { main.startVisualizer() }
         }
     }
@@ -142,8 +147,14 @@ fun HomeScreen(
     ) {
         HomeHeader(
             themeMode = prefs.themeMode,
-            onThemeChange = settings::setThemeMode,
-            onOpenLanguage = { openLanguageSettings(context) },
+            onThemeChange = { mode ->
+                settings.setThemeMode(mode)
+                ads.report(AdMoment.MID_EDIT)
+            },
+            onOpenLanguage = {
+                ads.report(AdMoment.COUNT_ONLY)
+                openLanguageSettings(context)
+            },
             onOpenSettings = actions.onOpenSettings
         )
         if (current != null) {
@@ -159,7 +170,14 @@ fun HomeScreen(
                 statusRes = statusRes,
                 running = running,
                 designNameRes = lights?.let { VisualizerRegistry.byId(it.active.designId)?.descriptor?.nameRes },
-                onToggle = { if (running) main.stopVisualizer() else startOrAskForSetup() },
+                onToggle = {
+                    if (running) {
+                        main.stopVisualizer()
+                        ads.report(AdMoment.TASK_DONE)
+                    } else {
+                        startOrAskForSetup()
+                    }
+                },
                 preview = {
                     if (lights != null) {
                         VisualizerPreviewCanvas(
@@ -173,7 +191,10 @@ fun HomeScreen(
             Spacer(modifier = Modifier.height(Spacing.md))
             NowPlayingCard(current.nowPlaying)
             Spacer(modifier = Modifier.height(Spacing.md))
-            AodCard(checked = current.aodEnabled, onCheckedChange = main::setAodEnabled)
+            AodCard(checked = current.aodEnabled, onCheckedChange = { value ->
+                main.setAodEnabled(value)
+                ads.report(AdMoment.MID_EDIT)
+            })
             SectionLabel(text = stringResource(R.string.home_section_customize))
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 HomeTile(

@@ -20,6 +20,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.zdmgold.orlumen.R
+import com.zdmgold.orlumen.core.model.AdMoment
+import com.zdmgold.orlumen.ui.ads.LocalAdReporter
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -87,6 +89,7 @@ internal object ColorWheelMath {
 
 @Composable
 fun ColorPickerWheel(colorArgb: Int, onColorChange: (Int) -> Unit, modifier: Modifier = Modifier) {
+    val ads = LocalAdReporter.current
     val hsv = remember(colorArgb) { ColorWheelMath.argbToHsv(colorArgb) }
     val currentHsv by rememberUpdatedState(hsv)
     val currentCallback by rememberUpdatedState(onColorChange)
@@ -109,9 +112,17 @@ fun ColorPickerWheel(colorArgb: Int, onColorChange: (Int) -> Unit, modifier: Mod
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f)
-                .pointerInput(Unit) { detectTapGestures { pick(it, size) } }
                 .pointerInput(Unit) {
-                    detectDragGestures(onDragStart = { pick(it, size) }) { change, _ -> pick(change.position, size) }
+                    detectTapGestures {
+                        pick(it, size)
+                        ads.report(AdMoment.MID_EDIT)
+                    }
+                }
+                .pointerInput(Unit) {
+                    detectDragGestures(
+                        onDragStart = { pick(it, size) },
+                        onDragEnd = { ads.report(AdMoment.MID_EDIT) }
+                    ) { change, _ -> pick(change.position, size) }
                 }
         ) {
             val radius = min(size.width, size.height) / 2f

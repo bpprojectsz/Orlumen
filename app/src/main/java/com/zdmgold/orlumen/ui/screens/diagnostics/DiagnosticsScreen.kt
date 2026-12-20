@@ -35,6 +35,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zdmgold.orlumen.R
+import com.zdmgold.orlumen.core.model.AdMoment
 import com.zdmgold.orlumen.core.model.PermissionKind
 import com.zdmgold.orlumen.core.theme.OrlumenTheme
 import com.zdmgold.orlumen.core.theme.Radius
@@ -51,6 +52,7 @@ import com.zdmgold.orlumen.platform.audio.SpectrumSourceKind
 import com.zdmgold.orlumen.platform.compliance.ConsentCheck
 import com.zdmgold.orlumen.platform.overlay.RuntimeFailure
 import com.zdmgold.orlumen.platform.overlay.RuntimeState
+import com.zdmgold.orlumen.ui.ads.LocalAdReporter
 import com.zdmgold.orlumen.ui.components.AppCard
 import com.zdmgold.orlumen.ui.components.AppPrimaryButton
 import com.zdmgold.orlumen.ui.components.AppRow
@@ -127,6 +129,7 @@ fun DiagnosticsScreen(
     val activity = context.findActivity() as ComponentActivity
     val main: MainViewModel = hiltViewModel(viewModelStoreOwner = activity)
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val ads = LocalAdReporter.current
     val requester = rememberPermissionRequester { viewModel.refreshPermissions() }
     val projectionManager = remember { context.getSystemService(MediaProjectionManager::class.java) }
     val captureLauncher =
@@ -142,8 +145,10 @@ fun DiagnosticsScreen(
     fun startOrAskForSetup() {
         val granted = current?.permissions
         if (granted != null && requiredMissing(granted).isNotEmpty()) {
+            ads.report(AdMoment.START_LIGHTS, allowShow = false)
             onNeedPermissions()
         } else {
+            ads.report(AdMoment.START_LIGHTS, allowShow = !requester.notificationPromptNeeded())
             requester.withNotifications { main.startVisualizer() }
         }
     }
@@ -169,11 +174,23 @@ fun DiagnosticsScreen(
             DiagnosticsContent(
                 state = current,
                 onStart = ::startOrAskForSetup,
-                onStop = main::stopVisualizer,
-                onStartWithCapture = { captureLauncher.launch(projectionManager.createScreenCaptureIntent()) },
+                onStop = {
+                    main.stopVisualizer()
+                    ads.report(AdMoment.TASK_DONE)
+                },
+                onStartWithCapture = {
+                    ads.report(AdMoment.COUNT_ONLY)
+                    captureLauncher.launch(projectionManager.createScreenCaptureIntent())
+                },
                 onAodToggle = main::setAodEnabled,
-                onOpenAodNow = { context.startActivity(Intent(context, AodActivity::class.java)) },
-                onRequestPermission = requester::request,
+                onOpenAodNow = {
+                    ads.report(AdMoment.COUNT_ONLY)
+                    context.startActivity(Intent(context, AodActivity::class.java))
+                },
+                onRequestPermission = { kind ->
+                    ads.report(AdMoment.COUNT_ONLY)
+                    requester.request(kind)
+                },
                 onOpenAbout = onOpenAbout
             )
             AdsDiagnostics(main)

@@ -12,8 +12,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import com.zdmgold.orlumen.core.model.AdMoment
 import com.zdmgold.orlumen.core.theme.OrlumenTheme
 import com.zdmgold.orlumen.core.theme.Spacing
+import com.zdmgold.orlumen.ui.ads.LocalAdReporter
 
 @Composable
 fun AppSwitchRow(
@@ -24,10 +26,18 @@ fun AppSwitchRow(
     subtitle: String? = null
 ) {
     val colors = OrlumenTheme.colors
+    val ads = LocalAdReporter.current
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .toggleable(
+                value = checked,
+                role = Role.Switch,
+                onValueChange = { value ->
+                    onCheckedChange(value)
+                    ads.report(AdMoment.MID_EDIT)
+                }
+            )
             .padding(vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically
     ) {

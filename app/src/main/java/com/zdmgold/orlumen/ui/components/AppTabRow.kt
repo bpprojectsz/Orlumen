@@ -15,13 +15,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import com.zdmgold.orlumen.core.model.AdMoment
 import com.zdmgold.orlumen.core.theme.OrlumenTheme
 import com.zdmgold.orlumen.core.theme.Radius
 import com.zdmgold.orlumen.core.theme.Spacing
+import com.zdmgold.orlumen.ui.ads.LocalAdReporter
 
 @Composable
 fun AppTabRow(tabs: List<String>, selectedIndex: Int, onTabSelected: (Int) -> Unit, modifier: Modifier = Modifier) {
     val colors = OrlumenTheme.colors
+    val ads = LocalAdReporter.current
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -34,7 +37,10 @@ fun AppTabRow(tabs: List<String>, selectedIndex: Int, onTabSelected: (Int) -> Un
                 modifier = Modifier
                     .clip(RoundedCornerShape(Radius.sm))
                     .background(if (selected) colors.bgElevated else Color.Transparent)
-                    .clickable { onTabSelected(index) }
+                    .clickable {
+                        onTabSelected(index)
+                        ads.report(AdMoment.MID_EDIT)
+                    }
                     .padding(horizontal = Spacing.md, vertical = Spacing.sm)
             ) {
                 Text(

@@ -170,7 +170,13 @@ fun AodEditorScreen(
                 },
                 enabled = current.isDirty
             )
-            TextButton(onClick = viewModel::resetDraft, enabled = current.isDirty) {
+            TextButton(
+                onClick = {
+                    viewModel.resetDraft()
+                    ads.report(AdMoment.MID_EDIT)
+                },
+                enabled = current.isDirty
+            ) {
                 Text(text = stringResource(R.string.action_reset))
             }
             Spacer(modifier = Modifier.height(Spacing.xl))

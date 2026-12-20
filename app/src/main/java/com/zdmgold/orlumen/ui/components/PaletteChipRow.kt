@@ -23,11 +23,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.zdmgold.orlumen.core.model.AdMoment
 import com.zdmgold.orlumen.core.model.ColorPalette
 import com.zdmgold.orlumen.core.theme.OrlumenTheme
 import com.zdmgold.orlumen.core.theme.Radius
 import com.zdmgold.orlumen.core.theme.Spacing
 import com.zdmgold.orlumen.core.theme.Stroke
+import com.zdmgold.orlumen.ui.ads.LocalAdReporter
 
 private val defaultDotSize = 18.dp
 
@@ -81,13 +83,21 @@ fun PaletteChipRow(
     onSelect: (ColorPalette) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val ads = LocalAdReporter.current
     LazyRow(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         contentPadding = PaddingValues(horizontal = Spacing.lg)
     ) {
         items(palettes, key = { it.id }) { palette ->
-            PaletteChip(palette = palette, selected = palette.id == selectedId, onClick = { onSelect(palette) })
+            PaletteChip(
+                palette = palette,
+                selected = palette.id == selectedId,
+                onClick = {
+                    onSelect(palette)
+                    ads.report(AdMoment.MID_EDIT)
+                }
+            )
         }
     }
 }
