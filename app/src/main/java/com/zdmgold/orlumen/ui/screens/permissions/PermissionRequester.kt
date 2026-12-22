@@ -68,9 +68,8 @@ class PermissionRequester(private val context: Context) {
     }
 
     /** True when pressing Start would first show the notification permission prompt. */
-    fun notificationPromptNeeded(): Boolean =
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            !NotificationManagerCompat.from(context).areNotificationsEnabled()
+    fun notificationPromptNeeded(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        !NotificationManagerCompat.from(context).areNotificationsEnabled()
 
     /** Asks for the notification permission once, just before something that shows a notification. */
     fun withNotifications(block: () -> Unit) {
