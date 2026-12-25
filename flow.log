@@ -1,0 +1,42 @@
+Performing Streamed Install
+Success
+[20:20:01] PHASE A: fresh install, no ad in the first 7 minutes
+[20:20:10] first launch at 1798230001
+[20:20:13] shot 01_first_launch
+[20:20:51] shot 02_home
+tapped: Colors at (879, 1717)
+tapped: Settings at (988, 151)
+[20:21:32] RESULT PASS early_no_ad: expected none, got none, 91s after the reference point
+[20:21:36] shot 03_early_no_ad
+[20:21:36] PHASE B: first allowed action after 7 minutes shows the ad
+tapped: Settings at (988, 151)
+[20:27:41] RESULT PASS first_ad: expected ad, got ad, 460s after the reference point
+[20:27:43] shot 04_first_ad
+[20:28:10] PHASE C: inside the gap, several allowed actions show nothing
+tapped: Colors at (879, 1717)
+tapped: Settings at (988, 151)
+tapped: Colors at (879, 1717)
+tapped: Settings at (988, 151)
+[20:29:29] RESULT PASS gap_no_ad: expected none, got none, 108s after the reference point
+[20:29:34] shot 05_gap_no_ad
+[20:29:34] PHASE D: after the gap a mid-edit action shows the ad only after a 3 second hold
+tapped: Show a clock when the screen turns off at (487, 1073)
+[20:35:14] RESULT PASS hold_early: expected none, got none, 453s after the reference point
+[20:35:22] RESULT PASS hold_done: expected ad, got ad, 461s after the reference point
+[20:35:26] shot 06_hold_done
+[20:35:57] RESULT FAIL dismiss: ad still on screen
+[20:36:08] PHASE E: a count-only action never shows the ad, the next allowed action does
+tapped: Go ad-free at (756, 1965)
+[20:43:06] RESULT PASS premium_no_ad: expected none, got none, 464s after the reference point
+[20:43:08] shot 07_premium_no_ad
+[20:43:14] RESULT PASS premium_back_no_ad: expected none, got none, 472s after the reference point
+[20:43:19] shot 08_premium_back_no_ad
+tapped: Settings at (988, 151)
+[20:43:39] RESULT PASS allowed_shows_ad: expected ad, got ad, 497s after the reference point
+[20:43:41] shot 09_allowed_shows_ad
+[20:44:01] PHASE F: the gap survives a restart
+tapped: Colors at (879, 1717)
+tapped: Settings at (988, 151)
+[20:44:53] RESULT PASS restart_gap_no_ad: expected none, got none, 74s after the reference point
+[20:44:58] shot 10_restart_gap_no_ad
+[20:44:58] done: 10 screenshots
