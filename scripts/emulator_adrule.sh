@@ -42,71 +42,82 @@ wait_until() {   # $1 = start time (epoch seconds), $2 = seconds after it
 }
 back() { adb shell input keyevent KEYCODE_BACK; sleep 2; clear_anr; }
 open_settings() { ui scroll-tap-exact "Settings"; sleep 3; clear_anr; }
-# A full-screen ad shows a "Close" button; Android's one-time full-screen tip also means something took over the screen.
+# A full-screen ad runs in the ads SDK's own activity, so look at which activity is on top.
 ad_visible() {
-  python3 scripts/emu_ui.py has "Close" > /dev/null || python3 scripts/emu_ui.py has "Viewing full screen" > /dev/null
+  adb shell dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity' | grep -q 'AdActivity'
 }
-snap() {
-  shot "$1"
-  if ad_visible; then log "RESULT AD ON SCREEN at $1, $(since "$2")s after the reference point"
-  else log "RESULT no ad at $1, $(since "$2")s after the reference point"; fi
+check() {   # $1 = label, $2 = ad or none, $3 = reference time
+  local got=none
+  ad_visible && got=ad
+  local verdict=FAIL
+  [ "$got" = "$2" ] && verdict=PASS
+  log "RESULT $verdict $1: expected $2, got $got, $(since "$3")s after the reference point"
 }
+snap() { check "$1" "$2" "$3"; shot "$1"; }
+# Close button first (top right), then Back; log if the ad is still there.
 dismiss_ad() {
-  ui tap "Got it"; sleep 1
-  ui tap "Close"; sleep 2
-  if ad_visible; then adb shell input keyevent KEYCODE_BACK; sleep 2; fi
-  if ad_visible; then fresh; fi
+  for _ in 1 2 3; do
+    ad_visible || return 0
+    sleep 6
+    adb shell input tap 1014 150; sleep 2
+    ad_visible || return 0
+    adb shell input keyevent KEYCODE_BACK; sleep 2
+  done
+  log "RESULT FAIL dismiss: ad still on screen"
+  fresh
 }
+# Opens and leaves two screens: four counted actions that are each allowed to show the ad.
+browse() { ui scroll-tap-exact "Colors"; sleep 3; back; open_settings; sleep 2; back; }
 
-log "PHASE A: fresh install, first launch, many counted actions in the first minutes"
+log "PHASE A: fresh install, no ad in the first 7 minutes"
 adb shell pm clear "$PKG" > /dev/null
-fresh
 T0=$(date +%s)
+fresh
 log "first launch at $T0"
-clear_anr
 shot first_launch
 for page in 2 3 4; do clear_anr; adb shell input tap 540 2206; sleep 2; done
 clear_anr; adb shell input tap 540 2206; sleep 8; clear_anr
 shot home
-ui tap-near "Always-on clock" -339 -120; sleep 3; back
-open_settings; back
-ui scroll-tap-exact "Colors"; sleep 3; back
-open_settings; back
-snap early_no_ad "$T0"
+browse
+snap early_no_ad none "$T0"
 
-log "PHASE B: first ad needs 7 minutes after first launch"
-wait_until "$T0" 430
-open_settings
-sleep 5
-snap first_ad_expected "$T0"
+log "PHASE B: first allowed action after 7 minutes shows the ad"
+wait_until "$T0" 440
+open_settings; sleep 5
 T1=$(date +%s)
+snap first_ad ad "$T0"
 dismiss_ad
-snap after_first_ad_dismissed "$T1"
+back
 
-log "PHASE C: right after an ad, no second ad even with many actions"
-for _ in 1 2; do ui scroll-tap-exact "Colors"; sleep 3; back; open_settings; back; done
-snap no_second_ad "$T1"
+log "PHASE C: inside the gap, several allowed actions show nothing"
+browse
+browse
+snap gap_no_ad none "$T1"
 
-log "PHASE D: after 7 minutes a mid-edit action shows the ad only after a 3 second hold"
-wait_until "$T1" 430
+log "PHASE D: after the gap a mid-edit action shows the ad only after a 3 second hold"
+wait_until "$T1" 440
 ui scroll-tap "Show a clock when the screen turns off"
-sleep 1
-snap hold_one_second_after_action "$T1"
-sleep 6
-snap hold_after_six_seconds "$T1"
+check hold_early none "$T1"
+sleep 8
 T2=$(date +%s)
+snap hold_done ad "$T1"
 dismiss_ad
 
 log "PHASE E: a count-only action never shows the ad, the next allowed action does"
-wait_until "$T2" 430
+wait_until "$T2" 440
 ui scroll-tap "Go ad-free"; sleep 5; clear_anr
-snap count_only_premium_open "$T2"
+snap premium_no_ad none "$T2"
 back
-snap after_back_from_premium "$T2"
-open_settings
-sleep 5
-snap allowed_action_shows_ad "$T2"
+snap premium_back_no_ad none "$T2"
+open_settings; sleep 5
+T3=$(date +%s)
+snap allowed_shows_ad ad "$T2"
 dismiss_ad
+
+log "PHASE F: the gap survives a restart"
+fresh
+browse
+snap restart_gap_no_ad none "$T3"
 
 adb logcat -d -v threadtime | grep -a -E 'AndroidRuntime|FATAL EXCEPTION' | tail -n 200 > "$OUT/logcat_app.txt"
 log "done: $count screenshots"

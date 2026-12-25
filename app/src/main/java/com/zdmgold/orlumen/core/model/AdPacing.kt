@@ -4,7 +4,7 @@ private const val MILLIS_PER_SECOND = 1_000L
 private const val MILLIS_PER_MINUTE = 60_000L
 
 /** Counted actions needed before an ad becomes pending. */
-const val AD_TALLY_TARGET = 7
+const val AD_TALLY_TARGET = 1
 
 /** Minimum time between ads. For the first ad it is measured from the first launch of the app. */
 const val AD_MIN_GAP_MS = 7 * MILLIS_PER_MINUTE

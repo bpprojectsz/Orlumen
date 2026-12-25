@@ -35,7 +35,7 @@ interface AdShower {
 }
 
 /**
- * Applies the ad rule. Every user action is reported once. It counts toward one tally; at 7 an ad becomes pending, and
+ * Applies the ad rule. Every user action is reported once. A counted action makes an ad pending (see AD_TALLY_TARGET), and
  * the ad appears on the next action that is allowed to show it, once the 7 minute gap has passed.
  */
 class AdActionCoordinator(

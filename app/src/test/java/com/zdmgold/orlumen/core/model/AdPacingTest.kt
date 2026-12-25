@@ -9,14 +9,10 @@ class AdPacingTest {
     private val minute = 60_000L
 
     @Test
-    fun sevenCountedActionsMakeAnAdPending() {
-        var state = AdPacingState()
-        repeat(6) { state = state.countAction() }
-        assertFalse(state.pending)
-        assertEquals(6, state.tally)
-        state = state.countAction()
+    fun oneCountedActionMakesAnAdPending() {
+        val state = AdPacingState().countAction()
         assertTrue(state.pending)
-        assertEquals(AD_TALLY_TARGET, state.tally)
+        assertEquals(1, state.tally)
     }
 
     @Test

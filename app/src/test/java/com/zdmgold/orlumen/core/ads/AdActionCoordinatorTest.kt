@@ -91,11 +91,9 @@ class AdActionCoordinatorTest {
     }
 
     @Test
-    fun theSeventhActionShowsTheAdWhenOneIsAlreadyDue() = runTest {
+    fun theFirstCountedActionShowsTheAdWhenTheGapHasPassed() = runTest {
         val r = rig(AdPacingState(firstLaunchMillis = base - 8 * minute))
         r.coordinator.start()
-        repeat(6) { act(r, AdMoment.TASK_DONE) }
-        assertEquals(0, r.shower.shows)
         act(r, AdMoment.TASK_DONE)
         assertEquals(1, r.shower.shows)
     }
@@ -188,7 +186,7 @@ class AdActionCoordinatorTest {
 
     @Test
     fun aConditionThatIsNotMetCountsButDoesNotShow() = runTest {
-        val r = rig(AdPacingState(tally = 6, firstLaunchMillis = base - 8 * minute))
+        val r = rig(AdPacingState(firstLaunchMillis = base - 8 * minute))
         r.coordinator.start()
         act(r, AdMoment.BACK_FROM_EDITOR, allowShow = false)
         assertEquals(0, r.shower.shows)
@@ -210,17 +208,10 @@ class AdActionCoordinatorTest {
     fun theStateIsSavedAndPickedUpAgainAfterARestart() = runTest {
         val r = rig()
         r.coordinator.start()
-        repeat(3) { act(r, AdMoment.TASK_DONE) }
-        assertEquals(3, r.store.state.tally)
+        act(r, AdMoment.TASK_DONE)
+        assertTrue(r.store.state.pending)
         val second = newCoordinator(r.store, r.shower)
         second.start()
-        second.report(AdMoment.TASK_DONE)
-        testScheduler.runCurrent()
-        assertEquals(4, r.store.state.tally)
-        repeat(3) {
-            second.report(AdMoment.TASK_DONE)
-            testScheduler.runCurrent()
-        }
         assertTrue(r.store.state.pending)
         pass(AD_MIN_GAP_MS)
         val third = newCoordinator(r.store, r.shower)
