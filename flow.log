@@ -1,0 +1,64 @@
+Performing Streamed Install
+Success
+tapped: Skip at (941, 255)
+[21:04:24] android sdk 35
+[21:04:45] RESULT PASS start_english: expected Home in 'en'
+[21:04:51] shot 001_start_english
+[21:05:12] RESULT PASS manual_de_after_restart: expected Home in 'de'
+[21:05:17] shot 002_manual_de_after_restart
+[21:05:39] RESULT PASS back_to_system_default: expected Home in 'en'
+[21:05:45] shot 003_back_to_system_default
+[21:06:40] system locale: ja-JP
+[21:07:02] RESULT PASS system_ja_while_installed: expected Home in 'ja'
+[21:07:07] shot 004_system_ja_while_installed
+[21:07:30] RESULT PASS manual_de_beats_system_ja: expected Home in 'de'
+[21:07:36] shot 005_manual_de_beats_system_ja
+[21:07:59] RESULT PASS default_follows_ja_again: expected Home in 'ja'
+[21:08:04] shot 006_default_follows_ja_again
+[21:08:58] system locale: en-US
+[21:09:18] RESULT PASS system_back_to_english: expected Home in 'en'
+[21:09:25] shot 007_system_back_to_english
+tapped: Settings at (988, 151)
+tapped: Language at (271, 778)
+[21:09:48] shot 008_language_row_target
+[21:10:12] shot 009_font1.3_en_home1
+[21:10:15] shot 010_font1.3_en_home2
+NOT FOUND after scrolling: Settings
+[21:11:31] shot 011_font1.3_en_settings1
+[21:11:35] shot 012_font1.3_en_settings2
+[21:11:59] shot 013_font1.3_de_home1
+[21:12:06] shot 014_font1.3_de_home2
+tapped: Settings at (988, 151)
+[21:12:32] shot 015_font1.3_de_settings1
+[21:12:36] shot 016_font1.3_de_settings2
+[21:13:00] shot 017_font1.3_ja_home1
+[21:13:08] shot 018_font1.3_ja_home2
+tapped: Settings at (988, 151)
+[21:13:33] shot 019_font1.3_ja_settings1
+[21:13:37] shot 020_font1.3_ja_settings2
+[21:14:01] shot 021_font1.3_ar_home1
+[21:14:08] shot 022_font1.3_ar_home2
+tapped: Settings at (988, 151)
+[21:14:33] shot 023_font1.3_ar_settings1
+[21:14:37] shot 024_font1.3_ar_settings2
+[21:14:59] shot 025_font2.0_en_home1
+[21:15:06] shot 026_font2.0_en_home2
+tapped: Settings at (988, 165)
+[21:15:30] shot 027_font2.0_en_settings1
+[21:15:34] shot 028_font2.0_en_settings2
+[21:15:57] shot 029_font2.0_de_home1
+[21:16:03] shot 030_font2.0_de_home2
+tapped: Settings at (988, 165)
+[21:16:28] shot 031_font2.0_de_settings1
+[21:16:32] shot 032_font2.0_de_settings2
+[21:16:55] shot 033_font2.0_ja_home1
+[21:17:01] shot 034_font2.0_ja_home2
+tapped: Settings at (988, 165)
+[21:17:24] shot 035_font2.0_ja_settings1
+[21:17:28] shot 036_font2.0_ja_settings2
+[21:17:51] shot 037_font2.0_ar_home1
+[21:17:57] shot 038_font2.0_ar_home2
+tapped: Settings at (988, 165)
+[21:18:21] shot 039_font2.0_ar_settings1
+[21:18:25] shot 040_font2.0_ar_settings2
+[21:18:25] done: 40 screenshots
