@@ -1,0 +1,11 @@
+Orlumen follows your phone’s language
+EDGE LIGHTS
+Hide over full-screen apps
+Needs usage access. Hides the lights in games and videos.
+Dim the screen behind the lights
+Makes the lights easier to see on bright screens.
+Keep clear of the status bar
+Starts the lights below the status bar so the clock stays readable.
+Keep the screen on while lights run
+Show only over chosen apps
+Needs usage access. Leave empty to show over every app.

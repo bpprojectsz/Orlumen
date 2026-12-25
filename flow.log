@@ -1,0 +1,26 @@
+Performing Streamed Install
+Success
+tapped: Skip at (941, 190)
+[21:04:41] android sdk 31
+[21:05:04] RESULT PASS start_english: expected Home in 'en'
+[21:05:11] shot 001_start_english
+[21:06:06] system locale: ja-JP
+[21:06:30] RESULT PASS system_ja_while_installed: expected Home in 'ja'
+[21:06:38] shot 002_system_ja_while_installed
+[21:07:32] system locale: en-US
+[21:07:56] RESULT PASS system_back_to_english: expected Home in 'en'
+[21:08:04] shot 003_system_back_to_english
+tapped: Settings at (988, 151)
+tapped: Language at (271, 778)
+[21:08:30] shot 004_language_row_target
+[21:08:54] shot 005_font1.3_en_home1
+[21:09:01] shot 006_font1.3_en_home2
+tapped: Settings at (988, 151)
+[21:09:24] shot 007_font1.3_en_settings1
+[21:09:27] shot 008_font1.3_en_settings2
+[21:09:46] shot 009_font2.0_en_home1
+[21:09:55] shot 010_font2.0_en_home2
+tapped: Settings at (988, 165)
+[21:10:13] shot 011_font2.0_en_settings1
+[21:10:17] shot 012_font2.0_en_settings2
+[21:10:18] done: 12 screenshots
