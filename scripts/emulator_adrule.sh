@@ -35,19 +35,24 @@ sleep 45
 adb install -r "$APK" | tee -a "$OUT/flow.log"
 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS
 
+adb shell settings put secure immersive_mode_confirmations confirmed
 since() { echo $(( $(date +%s) - $1 )); }
 wait_until() {   # $1 = start time (epoch seconds), $2 = seconds after it
   while [ $(( $(date +%s) - $1 )) -lt "$2" ]; do sleep 5; done
 }
 back() { adb shell input keyevent KEYCODE_BACK; sleep 2; clear_anr; }
 open_settings() { ui scroll-tap-exact "Settings"; sleep 3; clear_anr; }
-ad_visible() { python3 scripts/emu_ui.py has "Close" > /dev/null; }
+# A full-screen ad shows a "Close" button; Android's one-time full-screen tip also means something took over the screen.
+ad_visible() {
+  python3 scripts/emu_ui.py has "Close" > /dev/null || python3 scripts/emu_ui.py has "Viewing full screen" > /dev/null
+}
 snap() {
   shot "$1"
   if ad_visible; then log "RESULT AD ON SCREEN at $1, $(since "$2")s after the reference point"
   else log "RESULT no ad at $1, $(since "$2")s after the reference point"; fi
 }
 dismiss_ad() {
+  ui tap "Got it"; sleep 1
   ui tap "Close"; sleep 2
   if ad_visible; then adb shell input keyevent KEYCODE_BACK; sleep 2; fi
   if ad_visible; then fresh; fi
