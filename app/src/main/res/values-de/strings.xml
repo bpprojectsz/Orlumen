@@ -12,7 +12,7 @@
     <string name="about_terms_of_service">Nutzungsbedingungen</string>
     <string name="palette_album_art">Albumcover</string>
     <string name="tile_label">Randlichter</string>
-    <string name="notification_title">Rand-Visualizer ist aktiv</string>
+    <string name="notification_title">Randlichter sind aktiv</string>
     <string name="notification_stop">Stopp</string>
     <string name="dream_label">Orlumen-Uhr</string>
     <string name="aod_charging">Lädt</string>
@@ -30,7 +30,7 @@
     <string name="param_stars">Sterne</string>
     <string name="param_zone">Zweite Zeitzone</string>
     <string name="param_pixel">Pixelgröße</string>
-    <string name="duet_local">Lokal</string>
+    <string name="duet_local">Ortszeit</string>
     <string name="symbol_diamond">Raute</string>
     <string name="symbol_heart">Herz</string>
     <string name="symbol_star">Stern</string>
@@ -53,7 +53,7 @@
     <string name="perm_notifications_title">Statusbenachrichtigung anzeigen</string>
     <string name="perm_notifications_message">Android benötigt eine Benachrichtigung, solange Orlumen im Hintergrund läuft. Sie enthält außerdem eine Stopp-Schaltfläche.</string>
     <string name="perm_battery_title">Weiterlaufen lassen</string>
-    <string name="perm_battery_message">Manche Telefone beenden Hintergrund-Apps, um Akku zu sparen. Wenn du Orlumen uneingeschränkt laufen lässt, enden die Lichter nicht von selbst.</string>
+    <string name="perm_battery_message">Manche Telefone beenden Hintergrund-Apps, um Akku zu sparen. Wenn du Orlumen uneingeschränkt laufen lässt, gehen die Lichter nicht von selbst aus.</string>
     <string name="perm_screen_capture_title">App-Audio aufnehmen</string>
     <string name="perm_screen_capture_message">Manche Musik-Apps lassen sich nur visualisieren, indem das abgespielte Audio erfasst wird. Android zeigt dazu jedes Mal eine eigene Abfrage. Orlumen zeichnet deinen Bildschirm nie auf und sieht ihn nie.</string>
     <string name="palette_wallpaper">Hintergrundbild</string>
@@ -62,7 +62,7 @@
     <string name="onboarding_setup">Los geht’s</string>
     <string name="onboarding_title_1">Bring die Ränder deines Bildschirms zum Leuchten</string>
     <string name="onboarding_body_1">Orlumen verwandelt deine Musik in Live-Lichter rund um den Bildschirm und in eine Always-on-Uhr.</string>
-    <string name="onboarding_title_2">Mach es zu deinem</string>
+    <string name="onboarding_title_2">Gestalte es nach deinem Geschmack</string>
     <string name="onboarding_body_2">Wähle Randlicht-Stile und Zifferblätter, passe die Farben an dein Albumcover an und stimme jedes Detail ab.</string>
     <string name="onboarding_title_3">Nur gefragt, wenn nötig</string>
     <string name="onboarding_body_3">Orlumen fragt nur dann nach einer Berechtigung, wenn eine Funktion sie braucht, und erklärt dir vorher immer warum.</string>
@@ -265,12 +265,12 @@
     <string name="param_dot_size">Punktgröße</string>
     <string name="param_arch">Bogenhöhe</string>
     <string name="param_bar_width">Balkenbreite</string>
-    <string name="home_theme">Design</string>
+    <string name="home_theme">Darstellung</string>
     <string name="home_premium">Premium</string>
     <string name="home_premium_sub">Werbefrei werden</string>
     <string name="home_premium_owned">Werbefrei ✓</string>
     <string name="onboarding_title_clock">Eine Uhr für jede Stimmung</string>
-    <string name="onboarding_body_clock">Zifferblatt für das Always-on-Display wählen, von analog über Flip-Karten bis zum Live-Mond.</string>
+    <string name="onboarding_body_clock">Wähle ein Zifferblatt für deine Always-on-Anzeige, von analog über Flip-Karten bis zum Live-Mond.</string>
     <string name="onboarding_done">Fertig</string>
     <string name="settings_replay_intro">Intro wiederholen</string>
     <string name="settings_replay_intro_sub">Die Willkommenstour noch einmal ansehen</string>
