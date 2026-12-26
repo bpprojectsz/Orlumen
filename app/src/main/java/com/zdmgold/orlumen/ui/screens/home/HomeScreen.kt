@@ -36,6 +36,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -93,6 +94,10 @@ import com.zdmgold.orlumen.ui.screens.permissions.rememberPermissionRequester
 private const val HERO_PREVIEW_DP = 72
 private const val TILE_PREVIEW_DP = 130
 private const val TILE_PREVIEW_FRACTION = 0.62f
+private const val STACKED_PREVIEW_WIDTH_DP = 90
+
+/** From this system font scale the side-by-side cards become full-width rows. */
+private const val STACK_FONT_SCALE = 1.5f
 
 @Composable
 fun HomeScreen(
@@ -122,6 +127,7 @@ fun HomeScreen(
     val clock by aod.uiState.collectAsStateWithLifecycle()
     val use24Hour = DateFormat.is24HourFormat(context)
 
+    val stacked = LocalDensity.current.fontScale >= STACK_FONT_SCALE
     val current = state
     fun startOrAskForSetup() {
         val granted = current?.permissions
@@ -196,11 +202,12 @@ fun HomeScreen(
                 ads.report(AdMoment.MID_EDIT)
             })
             SectionLabel(text = stringResource(R.string.home_section_customize))
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            AdaptiveGroup(stacked = stacked) { tile ->
                 HomeTile(
                     title = stringResource(R.string.home_edge_lights),
                     onClick = actions.onOpenVisualizers,
-                    modifier = Modifier.weight(1f)
+                    modifier = tile,
+                    stacked = stacked
                 ) {
                     if (lights != null) {
                         VisualizerPreviewCanvas(
@@ -213,7 +220,8 @@ fun HomeScreen(
                 HomeTile(
                     title = stringResource(R.string.home_aod_clock),
                     onClick = actions.onOpenAod,
-                    modifier = Modifier.weight(1f)
+                    modifier = tile,
+                    stacked = stacked
                 ) {
                     if (clocks != null) {
                         AodPreviewCanvas(
@@ -227,7 +235,8 @@ fun HomeScreen(
                 HomeTile(
                     title = stringResource(R.string.home_colors),
                     onClick = actions.onOpenPalettes,
-                    modifier = Modifier.weight(1f)
+                    modifier = tile,
+                    stacked = stacked
                 ) {
                     if (lights != null) {
                         PaletteSwatch(colors = paletteColorsArgb(lights.palettes, lights.active.paletteId))
@@ -235,16 +244,14 @@ fun HomeScreen(
                 }
             }
             Spacer(modifier = Modifier.height(Spacing.md))
-            Row(
-                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
-            ) {
+            AdaptiveGroup(stacked = stacked, equalHeight = true) { half ->
                 HalfCard(
                     title = stringResource(R.string.home_settings),
                     subtitle = null,
                     onClick = actions.onOpenSettings,
                     strong = false,
-                    modifier = Modifier.weight(1f).fillMaxHeight()
+                    modifier = half,
+                    stacked = stacked
                 ) { IconWrapper(imageVector = iconSettings, contentDescription = null) }
                 HalfCard(
                     title = stringResource(R.string.home_premium),
@@ -253,7 +260,8 @@ fun HomeScreen(
                     ),
                     onClick = actions.onOpenPaywall,
                     strong = true,
-                    modifier = Modifier.weight(1f).fillMaxHeight()
+                    modifier = half,
+                    stacked = stacked
                 ) { IconWrapper(imageVector = iconStar, contentDescription = null) }
             }
             Spacer(modifier = Modifier.height(Spacing.md))
@@ -484,24 +492,62 @@ private fun SectionLabel(text: String) {
     }
 }
 
+/** Children sit side by side with equal widths, or one under another when [stacked]. */
 @Composable
-private fun HomeTile(title: String, onClick: () -> Unit, modifier: Modifier, preview: @Composable () -> Unit) {
-    PremiumCard(modifier = modifier, onClick = onClick) {
-        Box(modifier = Modifier.fillMaxWidth().height(TILE_PREVIEW_DP.dp), contentAlignment = Alignment.Center) {
-            preview()
-        }
-        Text(
-            text = title,
-            color = OrlumenTheme.colors.textPrimary,
-            fontFamily = BrandFontFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = 12.sp,
-            minLines = 2,
-            maxLines = 2,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm)
-        )
+private fun AdaptiveGroup(stacked: Boolean, equalHeight: Boolean = false, content: @Composable (Modifier) -> Unit) {
+    if (stacked) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) { content(Modifier.fillMaxWidth()) }
+        return
     }
+    val height = if (equalHeight) Modifier.height(IntrinsicSize.Min) else Modifier
+    Row(
+        modifier = Modifier.fillMaxWidth().then(height),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+    ) {
+        val cell = if (equalHeight) Modifier.weight(1f).fillMaxHeight() else Modifier.weight(1f)
+        content(cell)
+    }
+}
+
+@Composable
+private fun HomeTile(
+    title: String,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    stacked: Boolean,
+    preview: @Composable () -> Unit
+) {
+    PremiumCard(modifier = modifier, onClick = onClick) {
+        if (stacked) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier.width(STACKED_PREVIEW_WIDTH_DP.dp).height(TILE_PREVIEW_DP.dp),
+                    contentAlignment = Alignment.Center
+                ) { preview() }
+                TileTitle(title, Modifier.weight(1f).padding(start = Spacing.md), minLines = 1, textAlign = null)
+            }
+        } else {
+            Box(modifier = Modifier.fillMaxWidth().height(TILE_PREVIEW_DP.dp), contentAlignment = Alignment.Center) {
+                preview()
+            }
+            val below = Modifier.fillMaxWidth().padding(top = Spacing.sm)
+            TileTitle(title, below, minLines = 2, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+@Composable
+private fun TileTitle(title: String, modifier: Modifier, minLines: Int, textAlign: TextAlign?) {
+    ShrinkText(
+        text = title,
+        color = OrlumenTheme.colors.textPrimary,
+        modifier = modifier,
+        startSp = 12f,
+        minSp = 9f,
+        minLines = minLines,
+        fontWeight = FontWeight.Medium,
+        textAlign = textAlign
+    )
 }
 
 @Composable
@@ -511,10 +557,13 @@ private fun HalfCard(
     onClick: () -> Unit,
     strong: Boolean,
     modifier: Modifier,
+    stacked: Boolean,
     icon: @Composable () -> Unit
 ) {
     PremiumCard(modifier = modifier, onClick = onClick, strong = strong) {
-        Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+        // A weight needs a bounded height, which only the side-by-side row provides.
+        val fill = if (stacked) Modifier.fillMaxWidth() else Modifier.weight(1f).fillMaxWidth()
+        Box(modifier = fill, contentAlignment = Alignment.CenterStart) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
