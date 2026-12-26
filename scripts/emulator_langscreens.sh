@@ -58,28 +58,28 @@ open_exact() { setlocale en; fresh; ui scroll-tap-exact "$1"; sleep 3; clear_anr
 # No banner while offline, so the bottom of the screen is safe to tap.
 export EMU_MAX_TAP_Y=2320
 on_setup() { python3 scripts/emu_ui.py has "Step 1 of 2" > /dev/null; }
-trial() {   # $1 = label, then swipe arguments: x1 y1 x2 y2 milliseconds. Starts on the Start button.
-  local name="$1" hits=0; shift
-  for i in $(seq 1 12); do
-    fresh
-    adb shell input swipe "$@"; sleep 2
-    if on_setup; then hits=$((hits + 1)); [ "$hits" = 1 ] && shot "trial_${name}_hit"; fi
-  done
-  log "RESULT swipe $name: opened Quick setup $hits of 12"
-}
-setlocale en
-trial fast_down 540 640 540 2000 150
-trial normal_down 540 640 540 1600 400
-trial fast_up 540 640 540 150 150
-trial short_drag 540 640 540 760 150
+verdict() { if [ "$1" = "$2" ]; then log "RESULT PASS $3"; else log "RESULT FAIL $3: got $1, expected $2"; fi; }
 
-setlocale en; fresh; ui scroll-tap "About and legal"; sleep 3; shot opened_about; cycle about 1
-setlocale en; fresh; ui scroll-tap "About and legal"; sleep 3; ui scroll-tap "Open-source licenses"; sleep 3
-shot opened_licenses; cycle licenses 1
-setlocale en; fresh; ui scroll-tap-exact "Always-on clock"; sleep 3
-for L in $LANGS; do
-  setlocale "$L"; swipe_top
-  for i in 1 2 3 4 5 6; do swipe_up; done
-  shot "clocks_end_${L}"
+setlocale en; fresh; ui tap "Start edge lights"; sleep 3
+on_setup; verdict $? 0 "a normal tap on Start opens Quick setup"
+shot tap_start
+hits=0
+for i in $(seq 1 48); do
+  fresh
+  adb shell input swipe 540 640 540 150 150; sleep 2
+  if on_setup; then hits=$((hits + 1)); [ "$hits" = 1 ] && shot swipe_hit; fi
 done
+verdict "$hits" 0 "fast swipes from Start that opened Quick setup, out of 48"
+
+for scale in 1.0 1.3 2.0; do
+  adb shell settings put system font_scale "$scale"
+  for L in en de ja ar; do
+    setlocale en; fresh; setlocale "$L"; swipe_top
+    shot "font${scale}_${L}_a"; swipe_up; shot "font${scale}_${L}_b"; swipe_up; shot "font${scale}_${L}_c"
+  done
+done
+# The stacked cards must still open their screens at the largest size.
+setlocale en; fresh; ui scroll-tap "Go ad-free"; sleep 3; shot font2_premium_opened
+fresh; ui scroll-tap-exact "Settings"; sleep 3; shot font2_settings_opened
+adb shell settings put system font_scale 1.0
 finish
