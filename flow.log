@@ -1,0 +1,48 @@
+Performing Streamed Install
+Success
+tapped: Skip at (941, 255)
+tapped: Start edge lights at (651, 639)
+[10:13:21] RESULT PASS a normal tap on Start opens Quick setup
+[10:13:23] shot 001_tap_start
+[10:27:35] RESULT PASS fast swipes from Start that opened Quick setup, out of 48
+[10:28:01] shot 002_font1.0_en_a
+[10:28:09] shot 003_font1.0_en_b
+[10:28:16] shot 004_font1.0_en_c
+[10:28:42] shot 005_font1.0_de_a
+[10:28:50] shot 006_font1.0_de_b
+[10:28:59] shot 007_font1.0_de_c
+[10:29:26] shot 008_font1.0_ja_a
+[10:29:34] shot 009_font1.0_ja_b
+[10:29:42] shot 010_font1.0_ja_c
+[10:30:07] shot 011_font1.0_ar_a
+[10:30:15] shot 012_font1.0_ar_b
+[10:30:23] shot 013_font1.0_ar_c
+[10:30:48] shot 014_font1.3_en_a
+[10:30:56] shot 015_font1.3_en_b
+[10:31:04] shot 016_font1.3_en_c
+[10:31:30] shot 017_font1.3_de_a
+[10:31:38] shot 018_font1.3_de_b
+[10:31:46] shot 019_font1.3_de_c
+[10:32:11] shot 020_font1.3_ja_a
+[10:32:20] shot 021_font1.3_ja_b
+[10:32:28] shot 022_font1.3_ja_c
+[10:32:53] shot 023_font1.3_ar_a
+[10:33:00] shot 024_font1.3_ar_b
+[10:33:08] shot 025_font1.3_ar_c
+[10:33:31] shot 026_font2.0_en_a
+[10:33:37] shot 027_font2.0_en_b
+[10:33:43] shot 028_font2.0_en_c
+[10:34:05] shot 029_font2.0_de_a
+[10:34:11] shot 030_font2.0_de_b
+[10:34:18] shot 031_font2.0_de_c
+[10:34:40] shot 032_font2.0_ja_a
+[10:34:46] shot 033_font2.0_ja_b
+[10:34:53] shot 034_font2.0_ja_c
+[10:35:17] shot 035_font2.0_ar_a
+[10:35:23] shot 036_font2.0_ar_b
+[10:35:30] shot 037_font2.0_ar_c
+tapped: Go ad-free at (316, 1774)
+[10:36:04] shot 038_font2_premium_opened
+tapped: Settings at (988, 230)
+[10:36:24] shot 039_font2_settings_opened
+[10:36:25] done: 39 screenshots

@@ -1,0 +1,8 @@
+Always-on-Anzeige
+Zeigt eine Uhr, wenn sich der Bildschirm ausschaltet
+ANPASSEN
+Randlichter
+10:33
+Always-on-Uhr
+Farben
+Einstellungen
