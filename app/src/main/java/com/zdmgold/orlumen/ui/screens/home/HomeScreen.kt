@@ -439,12 +439,12 @@ private fun AodCard(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
         ) {
             IconChip { GlyphIcon(Glyph.CLOCK, chipIconTint()) }
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                ShrinkText(
                     text = stringResource(R.string.home_aod_title),
                     color = colors.textPrimary,
-                    fontFamily = BrandFontFamily,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 15.sp
+                    startSp = 15f,
+                    minSp = 10f,
+                    fontWeight = FontWeight.Medium
                 )
                 Text(
                     text = stringResource(R.string.home_aod_subtitle),
@@ -603,8 +603,7 @@ private fun WideCard(title: String, subtitle: String?, onClick: () -> Unit, icon
                     Text(
                         text = subtitle,
                         style = OrlumenTheme.typography.caption,
-                        color = OrlumenTheme.colors.textSecondary,
-                        maxLines = 2
+                        color = OrlumenTheme.colors.textSecondary
                     )
                 }
             }

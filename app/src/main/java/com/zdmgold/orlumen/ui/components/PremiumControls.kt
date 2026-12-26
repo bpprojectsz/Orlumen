@@ -8,6 +8,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
@@ -77,12 +78,13 @@ fun GradientButton(text: String, onClick: () -> Unit, modifier: Modifier = Modif
             .clickable(role = Role.Button) { if (!guard.dragged) onClick() },
         contentAlignment = Alignment.Center
     ) {
-        Text(
+        ShrinkText(
             text = text,
             color = colors.onAccent,
-            fontFamily = BrandFontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 14.sp
+            modifier = Modifier.padding(horizontal = 12.dp),
+            startSp = 14f,
+            minSp = 9f,
+            maxLines = 1
         )
     }
 }
