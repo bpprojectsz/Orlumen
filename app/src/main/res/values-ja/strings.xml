@@ -61,7 +61,7 @@
     <string name="onboarding_next">次へ</string>
     <string name="onboarding_setup">はじめる</string>
     <string name="onboarding_title_1">画面の端を光らせよう</string>
-    <string name="onboarding_body_1">Orlumen は再生中の音楽を、画面のまわりのライブなライトと常時表示の時計に変えます。</string>
+    <string name="onboarding_body_1">Orlumen は再生中の音楽を、画面のふちで動くライトと常時表示の時計に変えます。</string>
     <string name="onboarding_title_2">自分好みに</string>
     <string name="onboarding_body_2">エッジライトのスタイルや時計の文字盤を選び、アルバムアートに色を合わせ、細部まで調整できます。</string>
     <string name="onboarding_title_3">必要なときだけ確認</string>
@@ -101,7 +101,7 @@
     <string name="diag_aod_toggle">常時表示</string>
     <string name="diag_aod_showing">常時表示画面を表示中です</string>
     <string name="diag_aod_hidden">常時表示画面は表示されていません</string>
-    <string name="diag_aod_last_launch">最後の画面消灯時の起動: %1$s</string>
+    <string name="diag_aod_last_launch">画面消灯時の最後の起動: %1$s</string>
     <string name="diag_aod_never">画面消灯時の起動はまだ行われていません</string>
     <string name="diag_aod_instructions">常時表示をオンにして、電源ボタンで端末をロックしてください。</string>
     <string name="diag_aod_test">常時表示画面を今すぐ開く</string>
@@ -136,7 +136,7 @@
     <string name="home_section_tools">ツール</string>
     <string name="home_diagnostics">診断</string>
     <string name="home_diagnostics_sub">音声、権限、常時表示の起動を確認</string>
-    <string name="home_about">アプリについてと法的情報</string>
+    <string name="home_about">アプリ情報と法的情報</string>
     <string name="vis_gallery_title">エッジライトのデザイン</string>
     <string name="vis_section_look">見た目</string>
     <string name="vis_section_design">デザインのオプション</string>
