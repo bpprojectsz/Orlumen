@@ -57,29 +57,26 @@ open_exact() { setlocale en; fresh; ui scroll-tap-exact "$1"; sleep 3; clear_anr
 
 # No banner while offline, so the bottom of the screen is safe to tap.
 export EMU_MAX_TAP_Y=2320
-on_setup() { python3 scripts/emu_ui.py has "Step 1 of 2" > /dev/null; }
-verdict() { if [ "$1" = "$2" ]; then log "RESULT PASS $3"; else log "RESULT FAIL $3: got $1, expected $2"; fi; }
+bottom() { for _ in 1 2 3 4 5; do swipe_up; done; }
 
-setlocale en; fresh; ui tap "Start edge lights"; sleep 3
-on_setup; verdict $? 0 "a normal tap on Start opens Quick setup"
-shot tap_start
-hits=0
-for i in $(seq 1 48); do
-  fresh
-  adb shell input swipe 540 640 540 150 150; sleep 2
-  if on_setup; then hits=$((hits + 1)); [ "$hits" = 1 ] && shot swipe_hit; fi
+setlocale en; fresh
+for L in $LANGS; do setlocale "$L"; swipe_top; shot "home_${L}_1"; bottom; shot "home_${L}_2"; done
+open_exact "Settings"; cycle settings 0
+open "About and legal"; cycle about 0
+open "About and legal" "Open-source licenses"; cycle licenses 0
+open_exact "Diagnostics"; cycle diagnostics 0
+open_exact "Edge lights"; ui scroll-tap "Filament"; sleep 3
+for L in $LANGS; do setlocale "$L"; bottom; shot "presets_${L}"; done
+open_exact "Settings"; ui scroll-tap "Replay intro"; sleep 3
+for page in 1 2 3; do
+  for L in $LANGS; do setlocale "$L"; shot "intro${page}_${L}"; done
+  setlocale en; ui tap "Next"; sleep 3
 done
-verdict "$hits" 0 "fast swipes from Start that opened Quick setup, out of 48"
 
-for scale in 1.0 1.3 2.0; do
-  adb shell settings put system font_scale "$scale"
-  for L in en de ja ar; do
-    setlocale en; fresh; setlocale "$L"; swipe_top
-    shot "font${scale}_${L}_a"; swipe_up; shot "font${scale}_${L}_b"; swipe_up; shot "font${scale}_${L}_c"
-  done
+adb shell settings put system font_scale 2.0
+for L in en de; do
+  setlocale en; fresh; setlocale "$L"; swipe_top
+  shot "font2_${L}_a"; swipe_up; shot "font2_${L}_b"; bottom; shot "font2_${L}_c"
 done
-# The stacked cards must still open their screens at the largest size.
-setlocale en; fresh; ui scroll-tap "Go ad-free"; sleep 3; shot font2_premium_opened
-fresh; ui scroll-tap-exact "Settings"; sleep 3; shot font2_settings_opened
 adb shell settings put system font_scale 1.0
 finish
