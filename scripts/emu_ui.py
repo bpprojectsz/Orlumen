@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 # Nodes centred above this line are in the status bar or scrolled almost off the screen, so they are not tapped.
 MIN_TAP_Y = 130
 # The bottom ad banner starts near here; a node centred below it would be a tap on the ad.
-MAX_TAP_Y = 2150
+MAX_TAP_Y = int(os.environ.get("EMU_MAX_TAP_Y", "2150"))
 
 BOUNDS = re.compile(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]")
 

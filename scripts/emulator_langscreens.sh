@@ -55,15 +55,31 @@ cycle() {   # $1 = screen name, $2 = number of extra scrolled shots
 open() { setlocale en; fresh; for target in "$@"; do ui scroll-tap "$target"; sleep 3; clear_anr; done; }
 open_exact() { setlocale en; fresh; ui scroll-tap-exact "$1"; sleep 3; clear_anr; }
 
-# Rerun of the screens the first pass missed. Each launch is photographed first, to show what the app opens on.
-setlocale en; fresh; shot launch_before_edgegallery
-ui scroll-tap-exact "Edge lights"; sleep 3; shot opened_edgegallery; cycle edgegallery 2
-setlocale en; fresh; shot launch_before_about
-ui scroll-tap "About and legal"; sleep 3; shot opened_about; cycle about 1
-setlocale en; fresh; shot launch_before_licenses
-ui scroll-tap "About and legal"; sleep 3; ui scroll-tap "Open-source licenses"; sleep 3; shot opened_licenses; cycle licenses 1
-adb shell settings put system font_scale 1.3
-setlocale en; fresh; shot font13_launch
-swipe_top; shot font13_after_swipe_down
-adb shell settings put system font_scale 1.0
+# No banner while offline, so the bottom of the screen is safe to tap.
+export EMU_MAX_TAP_Y=2320
+on_setup() { python3 scripts/emu_ui.py has "Step 1 of 2" > /dev/null; }
+trial() {   # $1 = label, then swipe arguments: x1 y1 x2 y2 milliseconds. Starts on the Start button.
+  local name="$1" hits=0; shift
+  for i in $(seq 1 12); do
+    fresh
+    adb shell input swipe "$@"; sleep 2
+    if on_setup; then hits=$((hits + 1)); [ "$hits" = 1 ] && shot "trial_${name}_hit"; fi
+  done
+  log "RESULT swipe $name: opened Quick setup $hits of 12"
+}
+setlocale en
+trial fast_down 540 640 540 2000 150
+trial normal_down 540 640 540 1600 400
+trial fast_up 540 640 540 150 150
+trial short_drag 540 640 540 760 150
+
+setlocale en; fresh; ui scroll-tap "About and legal"; sleep 3; shot opened_about; cycle about 1
+setlocale en; fresh; ui scroll-tap "About and legal"; sleep 3; ui scroll-tap "Open-source licenses"; sleep 3
+shot opened_licenses; cycle licenses 1
+setlocale en; fresh; ui scroll-tap-exact "Always-on clock"; sleep 3
+for L in $LANGS; do
+  setlocale "$L"; swipe_top
+  for i in 1 2 3 4 5 6; do swipe_up; done
+  shot "clocks_end_${L}"
+done
 finish
