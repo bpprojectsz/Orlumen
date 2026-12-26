@@ -17,7 +17,7 @@
     <string name="dream_label">Orlumen घड़ी</string>
     <string name="aod_charging">चार्ज हो रहा है</string>
     <string name="param_spacing">अंतराल</string>
-    <string name="param_opacity">पारदर्शिता</string>
+    <string name="param_opacity">अपारदर्शिता</string>
     <string name="param_twist">मोड़</string>
     <string name="param_gap">दूरी</string>
     <string name="param_rounded">गोल सिरे</string>
@@ -44,7 +44,7 @@
     <string name="perm_not_now">अभी नहीं</string>
     <string name="perm_overlay_title">अन्य ऐप्स के ऊपर दिखाएँ</string>
     <string name="perm_overlay_message">Orlumen एज लाइट्स को अन्य ऐप्स के ऊपर दिखाता है। Android आपसे सेटिंग में इसकी अनुमति देने को कहता है।</string>
-    <string name="perm_microphone_title">आपका संगीत सुनना</string>
+    <string name="perm_microphone_title">अपना संगीत सुनना</string>
     <string name="perm_microphone_message">Orlumen लाइट्स को एनिमेट करने के लिए आपके फ़ोन पर चल रही ऑडियो का विश्लेषण करता है। ऑडियो आपके डिवाइस पर रीयल टाइम में प्रोसेस होती है और कभी रिकॉर्ड, सेव या कहीं भेजी नहीं जाती।</string>
     <string name="perm_notification_access_title">देखें क्या चल रहा है</string>
     <string name="perm_notification_access_message">नोटिफ़िकेशन एक्सेस से Orlumen मौजूदा ट्रैक, एल्बम आर्ट और प्लेबैक स्थिति पढ़ सकता है, ताकि रंग मिला सके और म्यूज़िक कार्ड दिखा सके। Orlumen आपके नोटिफ़िकेशन की सामग्री न पढ़ता है, न सहेजता है।</string>
@@ -63,7 +63,7 @@
     <string name="onboarding_title_1">अपनी स्क्रीन के किनारे रोशन करें</string>
     <string name="onboarding_body_1">Orlumen आपके संगीत को स्क्रीन के चारों ओर लाइव लाइट्स और हमेशा चालू रहने वाली घड़ी में बदल देता है।</string>
     <string name="onboarding_title_2">इसे अपना बनाएँ</string>
-    <string name="onboarding_body_2">एज-लाइट स्टाइल और घड़ी के चेहरों में से चुनें, एल्बम आर्ट से रंग मिलाएँ और हर बारीकी ठीक करें।</string>
+    <string name="onboarding_body_2">एज-लाइट स्टाइल और घड़ी के डायल में से चुनें, एल्बम आर्ट से रंग मिलाएँ और हर बारीकी अपने हिसाब से बदलें।</string>
     <string name="onboarding_title_3">ज़रूरत पड़ने पर ही पूछा जाता है</string>
     <string name="onboarding_body_3">Orlumen अनुमति तभी माँगता है जब किसी सुविधा को उसकी ज़रूरत हो, और पहले हमेशा कारण बताता है।</string>
     <string name="perm_hub_title">अनुमतियाँ</string>
@@ -128,7 +128,7 @@
     <string name="home_aod_subtitle">स्क्रीन बंद होने पर घड़ी दिखाएँ</string>
     <string name="home_section_customize">अनुकूलित करें</string>
     <string name="home_edge_lights">एज लाइट्स</string>
-    <string name="home_edge_lights_sub">डिज़ाइन चुनें और उसे ठीक करें</string>
+    <string name="home_edge_lights_sub">डिज़ाइन चुनें और उसे अपने हिसाब से बदलें</string>
     <string name="home_aod_clock">ऑलवेज़-ऑन घड़ी</string>
     <string name="home_aod_clock_sub">घड़ी की शैली चुनें</string>
     <string name="home_colors">रंग</string>
@@ -151,7 +151,7 @@
     <string name="action_apply">लागू करें</string>
     <string name="action_reset">बदलाव रीसेट करें</string>
     <string name="aod_gallery_title">ऑलवेज़-ऑन घड़ियाँ</string>
-    <string name="aod_param_weight">घड़ी की मोटाई</string>
+    <string name="aod_param_weight">घड़ी के अंकों की मोटाई</string>
     <string name="aod_symbol_title">चिह्न</string>
     <string name="aod_symbol_none">कोई नहीं</string>
     <string name="aod_symbol_size">चिह्न का आकार</string>
@@ -267,7 +267,7 @@
     <string name="param_bar_width">पट्टी की चौड़ाई</string>
     <string name="home_theme">थीम</string>
     <string name="home_premium">प्रीमियम</string>
-    <string name="home_premium_sub">विज्ञापन-मुक्त हों</string>
+    <string name="home_premium_sub">विज्ञापन हटाएँ</string>
     <string name="home_premium_owned">विज्ञापन-मुक्त ✓</string>
     <string name="onboarding_title_clock">हर मूड के लिए एक घड़ी</string>
     <string name="onboarding_body_clock">अपनी ऑलवेज़-ऑन स्क्रीन के लिए घड़ी चुनें, एनालॉग से फ्लिप कार्ड और लाइव चाँद तक।</string>

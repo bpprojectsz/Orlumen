@@ -46,7 +46,7 @@
     <string name="perm_overlay_message">Orlumen dessine les lumières de bord par-dessus les autres applis. Android vous demande de l’autoriser dans les Paramètres.</string>
     <string name="perm_microphone_title">Écouter votre musique</string>
     <string name="perm_microphone_message">Orlumen analyse l’audio que lit votre téléphone pour animer les lumières. L’audio est traité sur votre appareil en temps réel et n’est jamais enregistré, stocké ni envoyé nulle part.</string>
-    <string name="perm_notification_access_title">Voir ce qui est lu</string>
+    <string name="perm_notification_access_title">Voir le titre en cours</string>
     <string name="perm_notification_access_message">L’accès aux notifications permet à Orlumen de lire le titre en cours, la pochette et l’état de lecture pour assortir les couleurs et afficher la carte musique. Orlumen ne lit ni ne stocke le contenu de vos notifications.</string>
     <string name="perm_usage_access_title">Savoir quelle appli est ouverte</string>
     <string name="perm_usage_access_message">L’accès aux données d’utilisation permet à Orlumen de masquer les lumières dans les jeux et les vidéos, ou de ne les afficher que sur les applis de votre choix. Il vérifie seulement quelle appli est au premier plan.</string>
@@ -61,8 +61,8 @@
     <string name="onboarding_next">Suivant</string>
     <string name="onboarding_setup">Commencer</string>
     <string name="onboarding_title_1">Illuminez les bords de votre écran</string>
-    <string name="onboarding_body_1">Orlumen transforme la musique que vous écoutez en lumières vivantes autour de votre écran et en horloge toujours affichée.</string>
-    <string name="onboarding_title_2">Faites-en le vôtre</string>
+    <string name="onboarding_body_1">Orlumen transforme la musique que vous écoutez en lumières vivantes autour de votre écran et en horloge permanente.</string>
+    <string name="onboarding_title_2">Personnalisez à votre goût</string>
     <string name="onboarding_body_2">Choisissez parmi des styles de lumières et des cadrans d’horloge, assortissez les couleurs à la pochette de l’album et réglez chaque détail.</string>
     <string name="onboarding_title_3">Demandé seulement quand il le faut</string>
     <string name="onboarding_body_3">Orlumen ne demande une autorisation qu’au moment où une fonction en a besoin, et vous explique toujours pourquoi avant.</string>
@@ -91,11 +91,11 @@
     <string name="diag_action_capture">Démarrer avec la capture audio des applis</string>
     <string name="diag_section_signal">Signal audio</string>
     <string name="diag_signal_level">Niveau %1$d%%</string>
-    <string name="diag_hint_permissions">Autorisez d’abord les autorisations obligatoires.</string>
-    <string name="diag_hint_no_signal">De la musique est lue mais aucun son n’atteint Orlumen. Essayez la capture audio des applis.</string>
+    <string name="diag_hint_permissions">Accordez d’abord les autorisations obligatoires.</string>
+    <string name="diag_hint_no_signal">La musique joue, mais aucun son n’atteint Orlumen. Essayez la capture audio des applis.</string>
     <string name="diag_hint_source_failed">Le mixage audio global n’est pas disponible sur ce téléphone. Essayez la capture audio des applis.</string>
     <string name="diag_section_music">Lecture en cours</string>
-    <string name="diag_nothing_playing">Rien n’est lu</string>
+    <string name="diag_nothing_playing">Aucune lecture en cours</string>
     <string name="diag_notification_access_hint">Autorisez l’accès aux notifications pour voir le titre en cours.</string>
     <string name="diag_section_aod">Affichage permanent</string>
     <string name="diag_aod_toggle">Affichage permanent</string>
@@ -151,7 +151,7 @@
     <string name="action_apply">Appliquer</string>
     <string name="action_reset">Annuler les modifications</string>
     <string name="aod_gallery_title">Horloges permanentes</string>
-    <string name="aod_param_weight">Graisse de l’horloge</string>
+    <string name="aod_param_weight">Épaisseur des chiffres</string>
     <string name="aod_symbol_title">Symbole</string>
     <string name="aod_symbol_none">Aucun</string>
     <string name="aod_symbol_size">Taille du symbole</string>
@@ -183,7 +183,7 @@
     <string name="settings_hide_fullscreen_sub">Nécessite l’accès aux données d’utilisation. Masque les lumières dans les jeux et les vidéos.</string>
     <string name="settings_dim_background">Assombrir l’écran derrière les lumières</string>
     <string name="settings_dim_background_sub">Rend les lumières plus visibles sur les écrans lumineux.</string>
-    <string name="settings_keep_screen_on">Garder l’écran allumé pendant les lumières</string>
+    <string name="settings_keep_screen_on">Garder l’écran allumé tant que les lumières sont actives</string>
     <string name="settings_visualizer_apps">Afficher uniquement sur les applis choisies</string>
     <string name="settings_visualizer_apps_sub">Nécessite l’accès aux données d’utilisation. Laissez vide pour afficher sur toutes les applis.</string>
     <string name="settings_section_audio">Source audio</string>
@@ -240,7 +240,7 @@
     <string name="licenses_title">Licences open source</string>
     <string name="licenses_intro">Orlumen est construit avec ces bibliothèques open source, chacune utilisée selon sa licence.</string>
     <string name="licenses_full_text">Texte complet de la licence : apache.org/licenses/LICENSE-2.0</string>
-    <string name="licenses_google_note">Le SDK Google Mobile Ads, la plateforme de messagerie utilisateur et la bibliothèque Play Billing sont fournis par Google selon leurs propres conditions.</string>
+    <string name="licenses_google_note">Le SDK Google Mobile Ads, User Messaging Platform et la bibliothèque Play Billing sont fournis par Google selon leurs propres conditions.</string>
     <string name="settings_language">Langue</string>
     <string name="settings_language_sub_app">Choisissez une langue pour Orlumen</string>
     <string name="settings_language_sub_system">Orlumen utilise la langue de votre téléphone</string>
@@ -267,10 +267,10 @@
     <string name="param_bar_width">Largeur des barres</string>
     <string name="home_theme">Thème</string>
     <string name="home_premium">Premium</string>
-    <string name="home_premium_sub">Sans publicités</string>
+    <string name="home_premium_sub">Supprimez les pubs</string>
     <string name="home_premium_owned">Sans pub ✓</string>
     <string name="onboarding_title_clock">Une horloge pour chaque humeur</string>
-    <string name="onboarding_body_clock">Choisissez un cadran pour votre écran toujours allumé, de l’analogique aux cartes à retourner et à la lune en direct.</string>
+    <string name="onboarding_body_clock">Choisissez un cadran pour votre écran permanent, de l’analogique aux cartes à retourner et à la lune en direct.</string>
     <string name="onboarding_done">Terminé</string>
     <string name="settings_replay_intro">Revoir l’introduction</string>
     <string name="settings_replay_intro_sub">Revoir la visite de bienvenue</string>

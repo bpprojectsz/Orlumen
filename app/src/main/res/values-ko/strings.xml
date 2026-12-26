@@ -61,7 +61,7 @@
     <string name="onboarding_next">다음</string>
     <string name="onboarding_setup">시작하기</string>
     <string name="onboarding_title_1">화면 가장자리를 밝히세요</string>
-    <string name="onboarding_body_1">Orlumen은 재생 중인 음악을 화면 둘레의 실시간 조명과 항상 켜져 있는 시계로 바꿔 줍니다.</string>
+    <string name="onboarding_body_1">Orlumen은 재생 중인 음악을 화면 둘레의 실시간 조명과 상시 표시 시계로 바꿔 줍니다.</string>
     <string name="onboarding_title_2">나만의 스타일로</string>
     <string name="onboarding_body_2">엣지 라이트 스타일과 시계 디자인을 고르고, 앨범 아트에 색상을 맞추고, 모든 세부 사항을 조정하세요.</string>
     <string name="onboarding_title_3">필요할 때만 요청합니다</string>
@@ -151,7 +151,7 @@
     <string name="action_apply">적용</string>
     <string name="action_reset">변경 사항 초기화</string>
     <string name="aod_gallery_title">상시 표시 시계</string>
-    <string name="aod_param_weight">시계 굵기</string>
+    <string name="aod_param_weight">시계 글꼴 굵기</string>
     <string name="aod_symbol_title">기호</string>
     <string name="aod_symbol_none">없음</string>
     <string name="aod_symbol_size">기호 크기</string>
