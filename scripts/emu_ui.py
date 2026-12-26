@@ -122,11 +122,11 @@ def tap_point(point):
     adb("shell", "input", "tap", str(point[0]), str(point[1]))
 
 
-def settled(needle, first):
+def settled(needle, first, exact=False):
     """Re-dump after a short pause and return the position once two dumps agree."""
     for _ in range(4):
         time.sleep(0.8)
-        second = find(dump_xml(), needle)
+        second = find(dump_xml(), needle, exact)
         if second is not None and abs(second[1] - first[1]) < 6:
             return second
         first = second if second is not None else first
@@ -144,7 +144,7 @@ def cmd_tap(needle, exact=False):
     if point is None:
         print(f"NOT FOUND: {needle}")
         return 1
-    point = settled(needle, point)
+    point = settled(needle, point, exact)
     tap_point(point)
     print(f"tapped: {needle} at {point}")
     return 0
@@ -156,7 +156,7 @@ def cmd_scroll_tap(needle, exact=False):
         for _ in range(tries):
             point = find(dump_xml(), needle, exact)
             if point is not None:
-                point = settled(needle, point)
+                point = settled(needle, point, exact)
                 tap_point(point)
                 print(f"tapped: {needle} at {point}")
                 return 0

@@ -55,21 +55,15 @@ cycle() {   # $1 = screen name, $2 = number of extra scrolled shots
 open() { setlocale en; fresh; for target in "$@"; do ui scroll-tap "$target"; sleep 3; clear_anr; done; }
 open_exact() { setlocale en; fresh; ui scroll-tap-exact "$1"; sleep 3; clear_anr; }
 
-open_exact "Edge lights"; cycle edgegallery 2
-open_exact "Always-on clock"; cycle clockgallery 2
-open_exact "Always-on clock"; ui scroll-tap "Orbit"; sleep 3; cycle clockeditor 2
-open_exact "Colors"
-tab_y=$(python3 scripts/emu_ui.py tap "Stock" | tee -a "$OUT/flow.log" | sed -n 's/.*, \([0-9]*\))$/\1/p' | tail -1)
-log "palette tab row y=$tab_y"
-for L in $LANGS; do
-  setlocale "$L"; swipe_top
-  n=1
-  for x in 135 405 675 945; do
-    adb shell input tap "$x" "${tab_y:-330}"; sleep 2; shot "colors_${L}_tab$n"; n=$((n + 1))
-  done
-done
-open "Go ad-free"; cycle premium 0
-open "Settings" "Ad and privacy"; cycle adchoices 0
-open "About"; cycle about 1
-open "About" "Open-source licenses"; cycle licenses 1
+# Rerun of the screens the first pass missed. Each launch is photographed first, to show what the app opens on.
+setlocale en; fresh; shot launch_before_edgegallery
+ui scroll-tap-exact "Edge lights"; sleep 3; shot opened_edgegallery; cycle edgegallery 2
+setlocale en; fresh; shot launch_before_about
+ui scroll-tap "About and legal"; sleep 3; shot opened_about; cycle about 1
+setlocale en; fresh; shot launch_before_licenses
+ui scroll-tap "About and legal"; sleep 3; ui scroll-tap "Open-source licenses"; sleep 3; shot opened_licenses; cycle licenses 1
+adb shell settings put system font_scale 1.3
+setlocale en; fresh; shot font13_launch
+swipe_top; shot font13_after_swipe_down
+adb shell settings put system font_scale 1.0
 finish
