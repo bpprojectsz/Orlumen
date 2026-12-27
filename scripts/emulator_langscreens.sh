@@ -55,18 +55,11 @@ cycle() {   # $1 = screen name, $2 = number of extra scrolled shots
 open() { setlocale en; fresh; for target in "$@"; do ui scroll-tap "$target"; sleep 3; clear_anr; done; }
 open_exact() { setlocale en; fresh; ui scroll-tap-exact "$1"; sleep 3; clear_anr; }
 
-# Store screenshots: English, offline (no ads), with a tidy demo status bar.
-export EMU_MAX_TAP_Y=2320
-demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" > /dev/null; }
-adb shell settings put global sysui_demo_allowed 1
-demo enter; demo clock -e hhmm 1000; demo notifications -e visible false; demo battery -e level 100 -e plugged false
-page() { setlocale en; fresh; }
-page; shot home
-page; ui scroll-tap-exact "Edge lights"; sleep 3; shot edge-light-designs
-ui scroll-tap "Comet"; sleep 3; shot comet-editor
-page; ui scroll-tap-exact "Always-on clock"; sleep 3; shot always-on-clocks
-ui scroll-tap "Horizon"; sleep 3; shot horizon-clock
-page; ui scroll-tap-exact "Always-on clock"; sleep 3; ui scroll-tap "Gauge"; sleep 3; shot gauge-clock
-page; ui scroll-tap-exact "Colors"; sleep 3; shot colors
-demo exit
+# Launcher icon: the app drawer in light and dark.
+for night in no yes; do
+  adb shell cmd uimode night "$night" > /dev/null; sleep 4
+  adb shell input keyevent KEYCODE_HOME; sleep 3; clear_anr
+  adb shell input swipe 540 2000 540 500 300; sleep 4; clear_anr
+  shot "drawer_night_$night"
+done
 finish
