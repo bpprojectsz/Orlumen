@@ -128,7 +128,9 @@ fun VisualizerPreviewCanvas(
     val corners = with(LocalDensity.current) { CornerRadii.uniform(PREVIEW_CORNER_DP.dp.toPx()) }
     BoxWithConstraints(modifier = modifier) {
         val boost = previewThicknessBoost(maxWidth.value / REFERENCE_WIDTH_DP)
-        val legible = config.copy(thickness = config.thickness * boost)
+        // The model rejects values outside its range, so the thickened preview stops at the maximum.
+        val thickness = (config.thickness * boost).coerceAtMost(VisualizerConfig.MAX_THICKNESS)
+        val legible = config.copy(thickness = thickness)
         PhoneFrame(modifier = Modifier.fillMaxWidth()) {
             VisualizerCanvas(frame = liveFrame ?: demo, config = legible, colors = colors, corners = corners)
         }
