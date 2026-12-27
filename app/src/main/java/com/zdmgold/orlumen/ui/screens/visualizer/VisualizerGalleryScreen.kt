@@ -52,6 +52,7 @@ fun VisualizerGalleryScreen(
                         onClick = { onOpenEditor(descriptor.id) }
                     ) {
                         VisualizerPreviewCanvas(
+                            thumbnail = true,
                             config = VisualizerConfig(designId = descriptor.id, paletteId = current.active.paletteId),
                             colors = colors,
                             modifier = Modifier.fillMaxWidth()

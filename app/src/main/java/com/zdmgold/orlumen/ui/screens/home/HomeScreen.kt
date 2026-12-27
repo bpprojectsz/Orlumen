@@ -187,6 +187,7 @@ fun HomeScreen(
                 preview = {
                     if (lights != null) {
                         VisualizerPreviewCanvas(
+                            thumbnail = true,
                             config = lights.active,
                             colors = paletteColors(lights.palettes, lights.active.paletteId),
                             modifier = Modifier.width(HERO_PREVIEW_DP.dp)
@@ -211,6 +212,7 @@ fun HomeScreen(
                 ) {
                     if (lights != null) {
                         VisualizerPreviewCanvas(
+                            thumbnail = true,
                             config = lights.active,
                             colors = paletteColors(lights.palettes, lights.active.paletteId),
                             modifier = Modifier.fillMaxWidth(TILE_PREVIEW_FRACTION)

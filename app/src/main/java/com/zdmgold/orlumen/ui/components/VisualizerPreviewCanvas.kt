@@ -32,6 +32,9 @@ import com.zdmgold.orlumen.core.model.SpectrumFrame
 import com.zdmgold.orlumen.core.model.VisualizerConfig
 import com.zdmgold.orlumen.core.theme.OrlumenTheme
 import com.zdmgold.orlumen.core.theme.Stroke
+import com.zdmgold.orlumen.designs.visualizer.COMET_KEY_TRAIL
+import com.zdmgold.orlumen.designs.visualizer.COMET_MAX_TRAIL
+import com.zdmgold.orlumen.designs.visualizer.CometDesign
 import com.zdmgold.orlumen.designs.visualizer.VisualizerCanvas
 import com.zdmgold.orlumen.platform.overlay.CornerRadii
 import kotlin.math.sin
@@ -39,8 +42,9 @@ import kotlin.math.sin
 private const val REFERENCE_WIDTH_DP = 360f
 private const val REFERENCE_HEIGHT_DP = 780f
 private const val PREVIEW_CORNER_DP = 36f
-private const val LEGIBLE_SCALE = 0.5f
-private const val MAX_THICKNESS_BOOST = 2.5f
+private const val LEGIBLE_SCALE = 0.6f
+private const val MIN_THICKNESS_BOOST = 1.3f
+private const val MAX_THICKNESS_BOOST = 3f
 private const val DEMO_BANDS = 32
 private const val DEMO_BASE = 0.3f
 private const val DEMO_RANGE = 0.6f
@@ -88,12 +92,24 @@ internal fun PhoneFrame(modifier: Modifier = Modifier, content: @Composable () -
     }
 }
 
-/**
- * How much thicker to draw the lights in a preview shrunk to [scale] of a real screen. Without this a thin design
- * all but vanishes in the small previews; large previews and the real overlay are not changed.
- */
+/** How much thicker to draw the lights in a thumbnail shrunk to [scale] of a real screen. */
 internal fun previewThicknessBoost(scale: Float): Float =
-    if (scale <= 0f) 1f else (LEGIBLE_SCALE / scale).coerceIn(1f, MAX_THICKNESS_BOOST)
+    if (scale <= 0f) 1f else (LEGIBLE_SCALE / scale).coerceIn(MIN_THICKNESS_BOOST, MAX_THICKNESS_BOOST)
+
+/**
+ * The look drawn in a thumbnail. A thin design all but vanishes when a whole screen is shrunk to a few centimetres,
+ * so the lights are thickened and the comet's short streaks are lengthened. Nothing here reaches the real overlay.
+ */
+internal fun thumbnailConfig(config: VisualizerConfig, scale: Float): VisualizerConfig {
+    // The model rejects values outside its range, so the thickened lights stop at the maximum.
+    val thickness = (config.thickness * previewThicknessBoost(scale)).coerceAtMost(VisualizerConfig.MAX_THICKNESS)
+    val extras = if (config.designId == CometDesign.descriptor.id) {
+        config.extras + (COMET_KEY_TRAIL to COMET_MAX_TRAIL)
+    } else {
+        config.extras
+    }
+    return config.copy(thickness = thickness, extras = extras)
+}
 
 /** A synthetic, gently moving spectrum used to preview a design without any audio playing. */
 internal fun demoFrame(timeNanos: Long, bands: Int = DEMO_BANDS): SpectrumFrame {
@@ -122,17 +138,15 @@ fun VisualizerPreviewCanvas(
     config: VisualizerConfig,
     colors: List<Color>,
     modifier: Modifier = Modifier,
-    liveFrame: SpectrumFrame? = null
+    liveFrame: SpectrumFrame? = null,
+    thumbnail: Boolean = false
 ) {
     val demo = rememberDemoFrame(enabled = liveFrame == null)
     val corners = with(LocalDensity.current) { CornerRadii.uniform(PREVIEW_CORNER_DP.dp.toPx()) }
     BoxWithConstraints(modifier = modifier) {
-        val boost = previewThicknessBoost(maxWidth.value / REFERENCE_WIDTH_DP)
-        // The model rejects values outside its range, so the thickened preview stops at the maximum.
-        val thickness = (config.thickness * boost).coerceAtMost(VisualizerConfig.MAX_THICKNESS)
-        val legible = config.copy(thickness = thickness)
+        val shown = if (thumbnail) thumbnailConfig(config, maxWidth.value / REFERENCE_WIDTH_DP) else config
         PhoneFrame(modifier = Modifier.fillMaxWidth()) {
-            VisualizerCanvas(frame = liveFrame ?: demo, config = legible, colors = colors, corners = corners)
+            VisualizerCanvas(frame = liveFrame ?: demo, config = shown, colors = colors, corners = corners)
         }
     }
 }

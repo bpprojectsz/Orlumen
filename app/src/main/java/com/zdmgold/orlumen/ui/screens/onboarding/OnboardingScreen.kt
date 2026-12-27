@@ -96,6 +96,7 @@ private fun EdgeLightsVisual() {
     val palette = StockPalettes.all.first()
     CaptionedPreview(label = stringResource(design.nameRes)) {
         VisualizerPreviewCanvas(
+            thumbnail = true,
             config = VisualizerConfig(designId = design.id, paletteId = palette.id),
             colors = palette.colorsArgb.map { Color(it) },
             modifier = Modifier.width(previewWidth)
@@ -129,6 +130,7 @@ private fun ColorsVisual() {
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
             VisualizerPreviewCanvas(
+                thumbnail = true,
                 config = VisualizerConfig(designId = VisualizerConfig.defaults().designId, paletteId = palette.id),
                 colors = palette.colorsArgb.map { Color(it) },
                 modifier = Modifier.width(previewWidth * COLORS_PREVIEW_SCALE)

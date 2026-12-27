@@ -10,13 +10,13 @@ import com.zdmgold.orlumen.core.model.ParamSpec
 import kotlin.math.roundToInt
 
 private const val KEY_COMETS = "comets"
-private const val KEY_TRAIL = "trail"
+internal const val COMET_KEY_TRAIL = "trail"
 private const val KEY_SPEED = "speed"
 private const val MIN_COMETS = 1f
 private const val MAX_COMETS = 5f
 private const val DEFAULT_COMETS = 2f
 private const val MIN_TRAIL = 60f
-private const val MAX_TRAIL = 400f
+internal const val COMET_MAX_TRAIL = 400f
 private const val DEFAULT_TRAIL = 180f
 private const val MIN_SPEED = 0.05f
 private const val MAX_SPEED = 0.6f
@@ -38,14 +38,14 @@ object CometDesign : VisualizerDesign {
         isPro = false,
         params = listOf(
             ParamSpec.Slider(KEY_COMETS, R.string.param_comets, MIN_COMETS, MAX_COMETS, DEFAULT_COMETS),
-            ParamSpec.Slider(KEY_TRAIL, R.string.param_trail, MIN_TRAIL, MAX_TRAIL, DEFAULT_TRAIL),
+            ParamSpec.Slider(COMET_KEY_TRAIL, R.string.param_trail, MIN_TRAIL, COMET_MAX_TRAIL, DEFAULT_TRAIL),
             ParamSpec.Slider(KEY_SPEED, R.string.param_speed, MIN_SPEED, MAX_SPEED, DEFAULT_SPEED)
         )
     )
 
     override fun draw(scope: DrawScope, input: DesignInput) {
         val thickness = with(scope) { input.config.thickness.dp.toPx() }
-        val trail = with(scope) { input.extra(KEY_TRAIL, DEFAULT_TRAIL).dp.toPx() }
+        val trail = with(scope) { input.extra(COMET_KEY_TRAIL, DEFAULT_TRAIL).dp.toPx() }
         val requested = input.extra(KEY_COMETS, DEFAULT_COMETS).roundToInt()
         val count = requested.coerceIn(MIN_COMETS.toInt(), MAX_COMETS.toInt())
         val laps = input.frame.timestampNanos / NANOS_PER_SECOND * input.extra(KEY_SPEED, DEFAULT_SPEED)
