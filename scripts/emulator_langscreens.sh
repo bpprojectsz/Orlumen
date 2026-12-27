@@ -55,13 +55,18 @@ cycle() {   # $1 = screen name, $2 = number of extra scrolled shots
 open() { setlocale en; fresh; for target in "$@"; do ui scroll-tap "$target"; sleep 3; clear_anr; done; }
 open_exact() { setlocale en; fresh; ui scroll-tap-exact "$1"; sleep 3; clear_anr; }
 
-# Small previews: Home (hero and tile), the gallery and the welcome tour.
+# Store screenshots: English, offline (no ads), with a tidy demo status bar.
 export EMU_MAX_TAP_Y=2320
-setlocale en; fresh; shot home
-ui scroll-tap-exact "Edge lights"; sleep 3; shot gallery1; swipe_up; shot gallery2; swipe_up; swipe_up; shot gallery3
-open_exact "Settings"; ui scroll-tap "Replay intro"; sleep 3
-for page in 1 2 3; do
-  for n in 1 2 3 4; do shot "intro${page}_${n}"; sleep 2; done
-  ui tap "Next"; sleep 3
-done
+demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" > /dev/null; }
+adb shell settings put global sysui_demo_allowed 1
+demo enter; demo clock -e hhmm 1000; demo notifications -e visible false; demo battery -e level 100 -e plugged false
+page() { setlocale en; fresh; }
+page; shot home
+page; ui scroll-tap-exact "Edge lights"; sleep 3; shot edge-light-designs
+ui scroll-tap "Comet"; sleep 3; shot comet-editor
+page; ui scroll-tap-exact "Always-on clock"; sleep 3; shot always-on-clocks
+ui scroll-tap "Horizon"; sleep 3; shot horizon-clock
+page; ui scroll-tap-exact "Always-on clock"; sleep 3; ui scroll-tap "Gauge"; sleep 3; shot gauge-clock
+page; ui scroll-tap-exact "Colors"; sleep 3; shot colors
+demo exit
 finish
