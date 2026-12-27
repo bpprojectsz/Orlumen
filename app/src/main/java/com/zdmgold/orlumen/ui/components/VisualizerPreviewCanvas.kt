@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -38,6 +39,8 @@ import kotlin.math.sin
 private const val REFERENCE_WIDTH_DP = 360f
 private const val REFERENCE_HEIGHT_DP = 780f
 private const val PREVIEW_CORNER_DP = 36f
+private const val LEGIBLE_SCALE = 0.5f
+private const val MAX_THICKNESS_BOOST = 2.5f
 private const val DEMO_BANDS = 32
 private const val DEMO_BASE = 0.3f
 private const val DEMO_RANGE = 0.6f
@@ -85,6 +88,13 @@ internal fun PhoneFrame(modifier: Modifier = Modifier, content: @Composable () -
     }
 }
 
+/**
+ * How much thicker to draw the lights in a preview shrunk to [scale] of a real screen. Without this a thin design
+ * all but vanishes in the small previews; large previews and the real overlay are not changed.
+ */
+internal fun previewThicknessBoost(scale: Float): Float =
+    if (scale <= 0f) 1f else (LEGIBLE_SCALE / scale).coerceIn(1f, MAX_THICKNESS_BOOST)
+
 /** A synthetic, gently moving spectrum used to preview a design without any audio playing. */
 internal fun demoFrame(timeNanos: Long, bands: Int = DEMO_BANDS): SpectrumFrame {
     val seconds = (timeNanos / NANOS_PER_MILLI % WRAP_MILLIS) / MILLIS_PER_SECOND
@@ -116,7 +126,11 @@ fun VisualizerPreviewCanvas(
 ) {
     val demo = rememberDemoFrame(enabled = liveFrame == null)
     val corners = with(LocalDensity.current) { CornerRadii.uniform(PREVIEW_CORNER_DP.dp.toPx()) }
-    PhoneFrame(modifier = modifier) {
-        VisualizerCanvas(frame = liveFrame ?: demo, config = config, colors = colors, corners = corners)
+    BoxWithConstraints(modifier = modifier) {
+        val boost = previewThicknessBoost(maxWidth.value / REFERENCE_WIDTH_DP)
+        val legible = config.copy(thickness = config.thickness * boost)
+        PhoneFrame(modifier = Modifier.fillMaxWidth()) {
+            VisualizerCanvas(frame = liveFrame ?: demo, config = legible, colors = colors, corners = corners)
+        }
     }
 }

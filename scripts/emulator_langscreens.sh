@@ -55,28 +55,13 @@ cycle() {   # $1 = screen name, $2 = number of extra scrolled shots
 open() { setlocale en; fresh; for target in "$@"; do ui scroll-tap "$target"; sleep 3; clear_anr; done; }
 open_exact() { setlocale en; fresh; ui scroll-tap-exact "$1"; sleep 3; clear_anr; }
 
-# No banner while offline, so the bottom of the screen is safe to tap.
+# Small previews: Home (hero and tile), the gallery and the welcome tour.
 export EMU_MAX_TAP_Y=2320
-bottom() { for _ in 1 2 3 4 5; do swipe_up; done; }
-
-setlocale en; fresh
-for L in $LANGS; do setlocale "$L"; swipe_top; shot "home_${L}_1"; bottom; shot "home_${L}_2"; done
-open_exact "Settings"; cycle settings 0
-open "About and legal"; cycle about 0
-open "About and legal" "Open-source licenses"; cycle licenses 0
-open_exact "Diagnostics"; cycle diagnostics 0
-open_exact "Edge lights"; ui scroll-tap "Filament"; sleep 3
-for L in $LANGS; do setlocale "$L"; bottom; shot "presets_${L}"; done
+setlocale en; fresh; shot home
+ui scroll-tap-exact "Edge lights"; sleep 3; shot gallery1; swipe_up; shot gallery2; swipe_up; swipe_up; shot gallery3
 open_exact "Settings"; ui scroll-tap "Replay intro"; sleep 3
 for page in 1 2 3; do
-  for L in $LANGS; do setlocale "$L"; shot "intro${page}_${L}"; done
-  setlocale en; ui tap "Next"; sleep 3
+  for n in 1 2 3 4; do shot "intro${page}_${n}"; sleep 2; done
+  ui tap "Next"; sleep 3
 done
-
-adb shell settings put system font_scale 2.0
-for L in en de; do
-  setlocale en; fresh; setlocale "$L"; swipe_top
-  shot "font2_${L}_a"; swipe_up; shot "font2_${L}_b"; bottom; shot "font2_${L}_c"
-done
-adb shell settings put system font_scale 1.0
 finish

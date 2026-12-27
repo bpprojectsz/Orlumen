@@ -3,7 +3,7 @@
 Android app that turns music into edge lights and an always-on clock. Application ID `com.zdmgold.orlumen`. Kotlin, Jetpack Compose, Hilt, Room, DataStore.
 
 ## Features
-- Six edge-light designs and eight always-on clocks, each with its own options
+- Nine edge-light designs and eleven always-on clocks, each with its own options
 - Palettes: stock, custom, album art and wallpaper colors
 - Audio pipeline with global-mix capture and a playback-capture fallback
 - Now-playing detection, quick settings tile, optional app filters

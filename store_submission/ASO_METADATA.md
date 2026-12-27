@@ -12,10 +12,10 @@ Turn your music into glowing edge lights and an always-on clock.
 Orlumen turns the music you play into live lights that flow around the edge of your screen, and into an always-on clock that shows what is playing.
 
 EDGE LIGHTS
-Six original designs: Filament, Tide, Strand, Rail, Ember and Aurora. Tune thickness, height, sensitivity, smoothing and direction, and adjust each design's own options. The lights follow your screen's rounded corners and respond to bass at the bottom and highs at the top.
+Nine original designs: Filament, Tide, Strand, Rail, Ember, Aurora, Comet, Prism and Spark. Tune thickness, height, sensitivity, smoothing and direction, and adjust each design's own options. The lights follow your screen's rounded corners and respond to bass at the bottom and highs at the top.
 
 ALWAYS-ON CLOCK
-Eight original clocks: Orbit, Slab, Ledger, Meridian, Lexicon, Lunar, Duet and Bitmap. The clock appears at low brightness on a black background when the screen turns off, shows the date, battery and the track that is playing, and shifts slightly over time to protect your screen.
+Eleven original clocks: Orbit, Slab, Ledger, Meridian, Lexicon, Lunar, Duet, Bitmap, Binary, Horizon and Gauge. The clock appears at low brightness on a black background when the screen turns off, shows the date, battery and the track that is playing, and shifts slightly over time to protect your screen.
 
 COLORS THAT FOLLOW THE MUSIC
 Choose from ten stock palettes, build your own with the color wheel, match the album art of the playing track, or use your wallpaper's colors.
