@@ -55,11 +55,15 @@ cycle() {   # $1 = screen name, $2 = number of extra scrolled shots
 open() { setlocale en; fresh; for target in "$@"; do ui scroll-tap "$target"; sleep 3; clear_anr; done; }
 open_exact() { setlocale en; fresh; ui scroll-tap-exact "$1"; sleep 3; clear_anr; }
 
-# Launcher icon: the app drawer in light and dark.
-for night in no yes; do
-  adb shell cmd uimode night "$night" > /dev/null; sleep 4
-  adb shell input keyevent KEYCODE_HOME; sleep 3; clear_anr
-  adb shell input swipe 540 2000 540 500 300; sleep 4; clear_anr
-  shot "drawer_night_$night"
-done
+# Brand marks: splash, Home header, status bar, notification and Quick Settings tile.
+adb shell appops set "$PKG" SYSTEM_ALERT_WINDOW allow
+adb shell pm grant "$PKG" android.permission.RECORD_AUDIO
+adb shell am force-stop "$PKG"
+adb shell am start -n "$PKG/.MainActivity" > /dev/null
+for i in 1 2 3; do adb exec-out screencap -p > "$OUT/shots/splash_$i.png"; done
+sleep 6; clear_anr; shot home
+ui tap "Start edge lights"; sleep 6; shot running
+adb shell cmd statusbar add-tile "$PKG/$PKG.platform.overlay.OrlumenTileService" | tee -a "$OUT/flow.log"
+adb shell input swipe 540 5 540 1500 300; sleep 3; shot shade
+adb shell input swipe 540 5 540 1800 300; sleep 3; shot quick_settings
 finish
